@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Progressor training</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+(function(apiKey){
+    (function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];
+    v=['initialize','identify','updateOptions','pageLoad','track', 'trackAgent'];for(w=0,x=v.length;w<x;++w)(function(m){
+    o[m]=o[m]||function(){o._q[m===v[0]?'unshift':'push']([m].concat([].slice.call(arguments,0)));};})(v[w]);
+    y=e.createElement(n);y.async=!0;y.src='https://cdn.pendo.io/agent/static/'+apiKey+'/pendo.js';
+    z=e.getElementsByTagName(n)[0];z.parentNode.insertBefore(y,z);})(window,document,'script','pendo');
+})('4a8a95fc-8b79-4cb1-b4d3-9eba186bb631');
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f2f4f1;--card:#fff;--fg:#131c17;--mut:#5a675f;--line:#dfe5e0;--acc:#1b6b4d;--on:#fff;--warn:#b3261e;--L:#0d7d6c;--R:#c26509;--r:16px;--sh:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.05)}
@@ -100,6 +109,8 @@ table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px s
 </main>
 <nav id="tabs" aria-label="Sections"><button data-t="live" aria-pressed="true" aria-label="Live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live</button><button data-t="test" aria-pressed="false" aria-label="Test"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Test</button><button data-t="prog" aria-pressed="false" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Progress</button><button data-t="best" aria-pressed="false" aria-label="Best"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3"/></svg>Best</button><button data-t="hist" aria-pressed="false" aria-label="History"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button></nav>
 <script>
+/* Novus (Pendo): start with an anonymous visitor; initCloud identifies the signed-in account */
+try{pendo.initialize({visitor:{id:""}})}catch(e){}
 var SVC="7e4e1701-1ea6-40c9-9dcc-13d34ffead57",DATA="7e4e1702-1ea6-40c9-9dcc-13d34ffead57",CTRL="7e4e1703-1ea6-40c9-9dcc-13d34ffead57";
 var $=function(i){return document.getElementById(i)},ctrl,dev,buf=[],run=null,hand="R",tab="live",lmx=0,hist=[];
 var DEFTAG="Low 22mm",inited={},NAMES={peak:"Peak force",end:"Endurance",rfd:"RFD",rep:"Repeaters",max7:"7 s hold",cf:"Critical force"};
@@ -115,7 +126,7 @@ function merge(a){var seen={},n=0;hist.forEach(function(x){seen[x.d+x.h+x.m+x.g]
  a.forEach(function(x){if(!x||!x.d)return;norm(x);var k=x.d+x.h+x.m+x.g;if(!seen[k]){seen[k]=1;hist.push(x);n++}});
  hist.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});return n}
 async function initCloud(){try{if(!window.claude||!claude.use)return;var u=await claude.use("user"),db=await claude.use("db");if(!u||!db)return;
- var id=await u.id();if(!id)return;cdoc=db.collection("data/users/"+id).doc("history");var sn=await cdoc.get();
+ var id=await u.id();if(!id)return;try{pendo.identify({visitor:{id:id}})}catch(e){}cdoc=db.collection("data/users/"+id).doc("history");var sn=await cdoc.get();
  if(sn.exists){try{merge(JSON.parse(sn.data().h))}catch(e){}}
  save();showHist();$("cloud").textContent="Synced to your Claude account (private to you)."}catch(e){}}
 function nowLocal(){var n=new Date(),z=function(v){return(v<10?"0":"")+v};return n.getFullYear()+"-"+z(n.getMonth()+1)+"-"+z(n.getDate())+" "+z(n.getHours())+":"+z(n.getMinutes())}
@@ -141,7 +152,7 @@ async function saveFile(name,data,mime,bk){try{var d=window.claude&&claude.use?a
 function autoBackup(){if(!AUTO||(window.claude&&claude.use))return;try{dl("progressor-history-"+nowLocal().slice(0,10)+".json",JSON.stringify(hist),"application/json",1)}catch(e){}}
 function esc(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function say(t,e){$("st").textContent=t;$("st").className=e?"err":""}
-var VERSION="v3.0 · 30 Sep 2026";document.getElementById("ver").textContent="Version "+VERSION;document.title="Progressor "+VERSION.split(" ")[0];
+var VERSION="v3.1 · 1 Dec 2026";document.getElementById("ver").textContent="Version "+VERSION;document.title="Progressor "+VERSION.split(" ")[0];
 var pk=0,ws=0,lt="",lastAll=[];
 var q=Promise.resolve(),rsb=0;
 function W(b){if(!ctrl)return 0;var u=new Uint8Array(b);
