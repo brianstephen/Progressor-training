@@ -2,6 +2,7 @@
 
 ## v3.1
 - Novus (Pendo) analytics: install script in the page head, anonymous start on load, and the signed-in account ID when history syncs to Claude.
+- Pendo Track Events for connection, test, save, personal best, import, export, delete and cloud sync outcomes. They do nothing when the Pendo agent is not loaded.
 
 ## v3.0
 - Redesign: bottom tab bar with icons, header with connection dot and battery, hero cards for live and test readouts, force meter, consistent left (teal) and right (amber) colours, History as session cards, tidier chart axes, dark mode polish.

@@ -121,14 +121,18 @@ function dedupe(){var seen={},o=[];hist.forEach(function(x){var k=x.d+x.h+x.m+x.
 dedupe();
 var cdoc=null;
 function save(){try{localStorage.setItem("pg_hist",JSON.stringify(hist))}catch(e){}
- if(cdoc)cdoc.set({h:JSON.stringify(hist)}).catch(function(){$("cloud").textContent="Cloud save failed. Saved on this device only."})}
+ if(cdoc)cdoc.set({h:JSON.stringify(hist)}).catch(function(){$("cloud").textContent="Cloud save failed. Saved on this device only.";
+  /* cloud_history_synced: a cloud save failed */
+  trk("cloud_history_synced",{outcome:"save_failed",total_count:hist.length})})}
 function merge(a){var seen={},n=0;hist.forEach(function(x){seen[x.d+x.h+x.m+x.g]=1});
  a.forEach(function(x){if(!x||!x.d)return;norm(x);var k=x.d+x.h+x.m+x.g;if(!seen[k]){seen[k]=1;hist.push(x);n++}});
  hist.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});return n}
 async function initCloud(){try{if(!window.claude||!claude.use)return;var u=await claude.use("user"),db=await claude.use("db");if(!u||!db)return;
  var id=await u.id();if(!id)return;try{pendo.identify({visitor:{id:id}})}catch(e){}cdoc=db.collection("data/users/"+id).doc("history");var sn=await cdoc.get();
- if(sn.exists){try{merge(JSON.parse(sn.data().h))}catch(e){}}
- save();showHist();$("cloud").textContent="Synced to your Claude account (private to you)."}catch(e){}}
+ var mc=0;if(sn.exists){try{mc=merge(JSON.parse(sn.data().h))}catch(e){}}
+ save();showHist();$("cloud").textContent="Synced to your Claude account (private to you).";
+ /* cloud_history_synced: account history loaded and merged at startup */
+ trk("cloud_history_synced",{outcome:"success",merged_count:mc,total_count:hist.length,had_existing_cloud_data:!!sn.exists})}catch(e){}}
 function nowLocal(){var n=new Date(),z=function(v){return(v<10?"0":"")+v};return n.getFullYear()+"-"+z(n.getMonth()+1)+"-"+z(n.getDate())+" "+z(n.getHours())+":"+z(n.getMinutes())}
 var BW=0,SM=0.1;try{BW=parseFloat(localStorage.getItem("pg_bw"))||0;var s0=localStorage.getItem("pg_sm");if(s0!==null)SM=parseFloat(s0)||0}catch(e){}
 function bwOf(x){return x.bw>0?x.bw:BW>0?BW:0}
@@ -140,18 +144,27 @@ function trackPeak(kg,t){if(tab!=="test"||$("mode").value!=="peak")return;var w=
  for(var i=buf.length-1;i>=0&&(n==0||t-buf[i].t<=w);i--){sum+=buf[i].kg;n++}var v=n?sum/n:kg;if(v<1)return;if(v>(cur[hand]||0)){cur[hand]=v;drawBar()}}
 function drawBar(){$("bl").textContent=cur.L==null?"–":cur.L.toFixed(1);$("br").textContent=cur.R==null?"–":cur.R.toFixed(1);$("sv").disabled=!!run||!(cur.L>0||cur.R>0);if(!run&&$("mode").value=="peak")$("tpk").textContent=(cur[hand]||0).toFixed(1)}
 function arm(b,fn,lab){if(b._a){b._a=0;fn();return}b._a=1;var o=b.textContent;b.textContent=lab;b.style.outline="3px solid var(--warn)";setTimeout(function(){b._a=0;b.textContent=o;b.style.outline=""},3000)}
-function put(e){var k=-1;hist.forEach(function(x,i){if(x.d==e.d&&x.h==e.h&&x.m==e.m&&x.g==e.g)k=i});if(k>=0)hist[k]=e;else hist.push(e)}
+function put(e){var k=-1,pb=null;hist.forEach(function(x,i){if(x.d==e.d&&x.h==e.h&&x.m==e.m&&x.g==e.g)k=i;else if(x.h==e.h&&x.m==e.m&&x.g==e.g&&x.v>0&&(pb==null||x.v>pb))pb=x.v});
+ /* personal_best_achieved: new result beats the previous best for the same hand, test and tag */
+ if(pb!=null&&e.v>pb)trk("personal_best_achieved",{test_mode:e.m,hand:e.h,tag:cut(e.g),new_value:r2(e.v),previous_best:r2(pb),improvement_pct:r2((e.v-pb)/pb*100)});
+ if(k>=0)hist[k]=e;else hist.push(e)}
 var AUTO=true;try{var a0=localStorage.getItem("pg_auto");if(a0!==null)AUTO=a0=="1"}catch(e){}
 function showAuto(){var lb="";try{lb=localStorage.getItem("pg_lastbk")||""}catch(e){}var pub=window.claude&&claude.use;
  $("autonote").textContent=(pub?"On the published link your history syncs to your Claude account, so automatic files are off here. ":"Each save also downloads progressor-history-DATE.json to your Downloads folder. Chrome may ask once to allow multiple downloads. ")+(lb?"Last backup file: "+lb+".":"No backup file yet.")}
 function mark(){try{localStorage.setItem("pg_lastbk",nowLocal())}catch(e){}showAuto()}
 function dl(name,data,mime,bk){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:mime||"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},1000);if(bk)mark()}
-async function saveFile(name,data,mime,bk){try{var d=window.claude&&claude.use?await claude.use("downloads"):null;if(d){await d.save({filename:name,data:data});if(bk)mark();return}}catch(e){}
- if(window.claude&&claude.use){try{await navigator.clipboard.writeText(data);say("Download blocked here, so it was copied to your clipboard.");return}catch(e){}}
- dl(name,data,mime,bk)}
-function autoBackup(){if(!AUTO||(window.claude&&claude.use))return;try{dl("progressor-history-"+nowLocal().slice(0,10)+".json",JSON.stringify(hist),"application/json",1)}catch(e){}}
+/* history_exported: a backup JSON or Tindeq CSV file was delivered */
+function trkExp(name,data,mime,trigger,how){var csv=mime=="text/csv";trk("history_exported",{export_format:csv?"tindeq_csv":"json_backup",trigger:trigger,delivery_method:how,record_count:csv?Math.max(0,data.split(/\r?\n/).filter(function(l){return l}).length-1):hist.length,file_name:cut(name,80)})}
+async function saveFile(name,data,mime,bk){try{var d=window.claude&&claude.use?await claude.use("downloads"):null;if(d){await d.save({filename:name,data:data});if(bk)mark();trkExp(name,data,mime,"manual","claude_downloads");return}}catch(e){}
+ if(window.claude&&claude.use){try{await navigator.clipboard.writeText(data);say("Download blocked here, so it was copied to your clipboard.");trkExp(name,data,mime,"manual","clipboard");return}catch(e){}}
+ dl(name,data,mime,bk);trkExp(name,data,mime,"manual","browser_download")}
+function autoBackup(){if(!AUTO||(window.claude&&claude.use))return;try{var nm="progressor-history-"+nowLocal().slice(0,10)+".json",js=JSON.stringify(hist);dl(nm,js,"application/json",1);trkExp(nm,js,"application/json","auto","browser_download")}catch(e){}}
 function esc(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function say(t,e){$("st").textContent=t;$("st").className=e?"err":""}
+/* Pendo Track Events: no-op when the Pendo agent is not loaded; tracking never breaks the app */
+function trk(ev,p){try{if(window.pendo&&typeof pendo.track=="function")pendo.track(ev,p)}catch(e){}}
+function cut(v,n){return String(v==null?"":v).slice(0,n||50)}
+function r2(v){return v==null||!isFinite(v)?null:Math.round(v*100)/100}
 var VERSION="v3.1 · 1 Dec 2026";document.getElementById("ver").textContent="Version "+VERSION;document.title="Progressor "+VERSION.split(" ")[0];
 var pk=0,ws=0,lt="",lastAll=[];
 var q=Promise.resolve(),rsb=0;
@@ -174,20 +187,27 @@ $("rp").onclick=function(){if(run)return;cur[hand]=null;drawBar()};
 async function restart(){if(rsb)return;rsb=1;try{await W([0x66]);await new Promise(function(r){setTimeout(r,200)});await W([0x65])}catch(e){say("Restart failed: "+e.message,1)}rsb=0}
 $("rs").onclick=restart;
 /* connection */
-async function link(d){dev=d;
- if(!d._h){d._h=1;d.addEventListener("gattserverdisconnected",function(){abortRun();$("go").disabled=true;$("tare").disabled=true;$("tare2").disabled=true;$("rs").disabled=true;$("dbg").textContent="";$("conn").style.display="";$("dot").className="";say("Disconnected. Tap Connect to reconnect.",1)})}
+async function link(d,re){dev=d;
+ if(!d._h){d._h=1;d.addEventListener("gattserverdisconnected",function(){
+  /* device_disconnected: the Progressor dropped the Bluetooth connection */
+  trk("device_disconnected",{device_name:cut(d.name),test_running:!!run,test_mode:run?run.m:"none",packets_received:pk,weight_samples:ws});
+  abortRun("disconnect");$("go").disabled=true;$("tare").disabled=true;$("tare2").disabled=true;$("rs").disabled=true;$("dbg").textContent="";$("conn").style.display="";$("dot").className="";say("Disconnected. Tap Connect to reconnect.",1)})}
  var sv=await d.gatt.connect(),v=await sv.getPrimaryService(SVC),dc=await v.getCharacteristic(DATA);ctrl=await v.getCharacteristic(CTRL);q=Promise.resolve();
  await dc.startNotifications();dc.addEventListener("characteristicvaluechanged",onData);
  pk=0;ws=0;await W([0x6F]);await W([0x65]);
  [1500,3500,6000].forEach(function(ms){setTimeout(function(){if(ws===0&&dev&&dev.gatt.connected)restart()},ms)});
  setTimeout(function(){if(ws===0&&dev&&dev.gatt.connected)say("Connected, but no weight data. Tap Restart data, or reconnect.",1)},8000);
- $("go").disabled=false;$("tare").disabled=false;$("tare2").disabled=false;$("rs").disabled=false;say("Connected: "+d.name);$("conn").style.display="none";$("dot").className="on";keepAwake()}
+ $("go").disabled=false;$("tare").disabled=false;$("tare2").disabled=false;$("rs").disabled=false;say("Connected: "+d.name);$("conn").style.display="none";$("dot").className="on";keepAwake();
+ /* device_connected: GATT connection, service lookup and notifications succeeded */
+ trk("device_connected",{outcome:"success",device_name:cut(d.name),reconnect:!!re})}
 $("conn").onclick=async function(){
  if(!navigator.bluetooth){say("No Web Bluetooth here. Open this page in Chrome on Android.",1);return}
- try{say("Connecting…");
-  if(dev){try{await link(dev);return}catch(e){}}
-  say("Scanning…");await link(await navigator.bluetooth.requestDevice({filters:[{namePrefix:"Progressor"}],optionalServices:[SVC]}))
- }catch(err){say("Could not connect: "+err.message,1)}};
+ var re=!!dev;try{say("Connecting…");
+  if(dev){try{await link(dev,1);return}catch(e){}}
+  re=false;say("Scanning…");await link(await navigator.bluetooth.requestDevice({filters:[{namePrefix:"Progressor"}],optionalServices:[SVC]}),0)
+ }catch(err){say("Could not connect: "+err.message,1);
+  /* device_connected: the connect attempt failed */
+  trk("device_connected",{outcome:"failure",device_name:cut(dev&&dev.name),reconnect:re,error_message:cut(err&&err.message,100)})}};
 var wl=null;async function keepAwake(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&dev&&dev.gatt.connected)keepAwake()});
 function onData(e){var v=e.target.value,tag=v.getUint8(0),n=v.getUint8(1);pk++;lt=tag+"/"+n;
@@ -203,14 +223,21 @@ function plan(m){var S=(m=="peak"||m=="max7")?[]:[{k:"prep",d:3}];
  else{var W_=num("w")||7,R=num("r")||3,N=Math.max(1,num("n")),T=Math.max(1,num("sets"));
   for(var s=0;s<T;s++){for(var i=0;i<N;i++){S.push({k:"work",d:W_,rep:i+1,set:s+1});if(i<N-1)S.push({k:"rest",d:R})}if(s<T-1)S.push({k:"rest",d:num("sr")||60})}}
  var a=0;S.forEach(function(p){p.a=a;a+=p.d;p.b=a;p.x=[]});return S}
-function abortRun(){if(!run)return;lastAll=run.all;if(run.m=="peak")cur[run.h]=run.prev;run=null;$("phase").textContent="";$("go").textContent="Start test";drawBar()}
-$("go").onclick=function(){if(run){if(run.m=="peak"&&run.S[0].x.length>1){finish();return}abortRun();return}
+function abortRun(why){if(!run)return;lastAll=run.all;
+ /* test_stopped_early: a running test ended before its protocol finished */
+ trk("test_stopped_early",{test_mode:run.m,hand:run.h,tag:cut(run.g),elapsed_seconds:r2(run.all.length?run.all[run.all.length-1].t/1000:0),reason:why||"stop_tap"});
+ if(run.m=="peak")cur[run.h]=run.prev;run=null;$("phase").textContent="";$("go").textContent="Start test";drawBar()}
+$("go").onclick=function(){if(run){if(run.m=="peak"&&run.S[0].x.length>1){finish();return}abortRun("stop_tap");return}
  var m=$("mode").value;run={m:m,h:hand,g:$("tag").value.trim()||DEFTAG,S:plan(m),t0:null,all:[],prev:cur[hand]};pend=null;$("svrow").className="row hide";
  if(m=="peak")cur[hand]=0;$("go").textContent="Stop";$("res").textContent=m=="peak"?"Pull…":"Get ready…";$("tpk").textContent="0.0";drawBar()};
 function saveCur(){var d=nowLocal(),g=$("tag").value.trim()||DEFTAG,n=[],nt=$("note").value.trim();["L","R"].forEach(function(h){if(cur[h]>0){put({d:d,m:"peak",h:h,v:+cur[h].toFixed(2),g:g,bw:BW||0,n:nt,t:"Peak "+cur[h].toFixed(1)+" kg"});n.push((h=="L"?"left ":"right ")+cur[h].toFixed(1))}});
- if(!n.length)return;cur={L:null,R:null};$("note").value="";drawBar();save();autoBackup();say("Saved: "+n.join(", ")+" kg")}
+ if(!n.length)return;var sl=cur.L>0?r2(cur.L):null,sr=cur.R>0?r2(cur.R):null;cur={L:null,R:null};$("note").value="";drawBar();save();autoBackup();say("Saved: "+n.join(", ")+" kg");
+ /* test_result_saved: peak force result written to history */
+ trk("test_result_saved",{test_mode:"peak",tag:cut(g),left_value:sl,right_value:sr,gap_pct:r2(gap({L:sl,R:sr})),body_weight_set:BW>0,has_note:!!nt,auto_backup:!!(AUTO&&!(window.claude&&claude.use))})}
 $("sv").onclick=saveCur;
-$("svr").onclick=function(){if(!pend)return;pend.d=nowLocal();pend.bw=BW||0;pend.n=$("note").value.trim();$("note").value="";put(pend);pend=null;$("svrow").className="row hide";save();autoBackup();say("Saved.");$("res").textContent+=" Saved."};
+$("svr").onclick=function(){if(!pend)return;pend.d=nowLocal();pend.bw=BW||0;pend.n=$("note").value.trim();$("note").value="";put(pend);var ps=pend;pend=null;$("svrow").className="row hide";save();autoBackup();say("Saved.");
+ /* test_result_saved: timed test result written to history */
+ trk("test_result_saved",{test_mode:ps.m,tag:cut(ps.g),left_value:ps.h=="L"?r2(ps.v):null,right_value:ps.h=="R"?r2(ps.v):null,gap_pct:null,body_weight_set:BW>0,has_note:!!ps.n,auto_backup:!!(AUTO&&!(window.claude&&claude.use))});$("res").textContent+=" Saved."};
 $("dis").onclick=function(){if(run)return;cur={L:null,R:null};pend=null;$("svrow").className="row hide";drawBar();$("res").textContent="Cleared. Nothing is saved until you tap Save."};
 function step(kg,t){if(run.t0==null)run.t0=t;var ms=t-run.t0,el=ms/1000;run.all.push({t:ms,kg:kg});
  var p=null;for(var i=0;i<run.S.length;i++)if(el<run.S[i].b){p=run.S[i];break}
@@ -242,7 +269,12 @@ function finish(){var r=run,W_=r.S.filter(function(p){return p.k=="work"}),val=0
  var who=(r.h=="L"?"Left":"Right")+" hand: ";
  if(r.m=="peak"){cur[r.h]=val;$("res").textContent=who+txt+". Not saved yet: tap Save at the top."}
  else{pend={m:r.m,h:r.h,g:r.g,v:+val.toFixed(2),t:txt};$("svrow").className="row";$("res").textContent=who+txt+". Not saved yet."}
- drawBar()}
+ drawBar();
+ /* test_completed: test protocol ended and the result was calculated */
+ var tp={test_mode:r.m,hand:r.h,tag:cut(r.g),result_value:r2(val),set_count:W_.reduce(function(a,p){return Math.max(a,p.set||1)},0),rep_count:W_.length,work_seconds:W_.length?W_[0].d:0,rest_seconds:0,duration_seconds:r2(r.all.length?r.all[r.all.length-1].t/1000:0)};
+ for(var ri=1;ri<r.S.length-1;ri++)if(r.S[ri].k=="rest"&&r.S[ri+1].rep>1){tp.rest_seconds=r.S[ri].d;break}
+ if(r.m=="rep")tp.drop_off_pct=r2(dr);if(r.m=="cf"){tp.critical_force=r2(cf);tp.w_prime=r2(wp)}
+ trk("test_completed",tp)}
 /* history */
 function refreshTags(){var t=Object.keys(hist.reduce(function(o,x){if(x.g)o[x.g]=1;return o},(function(){var o={};o[DEFTAG]=1;return o})())).sort();
  $("tags").innerHTML=t.map(function(g){var o=document.createElement("option");o.value=g;return o.outerHTML}).join("");
@@ -279,7 +311,9 @@ function showHist(){refreshTags();showAuto();var t=$("ht"),a=hist.filter(functio
   eb.textContent="✎ Note";eb.setAttribute("aria-label","Edit note");b.textContent="✕";b.setAttribute("aria-label","Delete session");
   eb.onclick=function(){var inp=document.createElement("input"),d=0;inp.value=nt;inp.placeholder="Note";inp.style.cssText="margin-top:8px";box.replaceWith(inp);inp.focus();
    inp.onkeydown=function(e){if(e.key=="Enter")inp.blur()};inp.onblur=function(){if(d)return;d=1;var v=inp.value.trim();s.e.forEach(function(x){x.n=v});save();showHist()}};
-  b.onclick=function(){arm(b,function(){hist=hist.filter(function(x){return s.e.indexOf(x)<0});save();showHist();say("Deleted.")},"Delete?")};
+  b.onclick=function(){arm(b,function(){var n0=hist.length;hist=hist.filter(function(x){return s.e.indexOf(x)<0});save();showHist();say("Deleted.");
+   /* history_deleted: confirmed deletion of one session */
+   trk("history_deleted",{scope:"session",deleted_count:n0-hist.length,test_mode:s.m,tag:cut(s.g),remaining_count:hist.length})},"Delete?")};
   box.appendChild(eb);box.appendChild(b);el.appendChild(box);t.appendChild(el)})}
 $("csv").onclick=function(){var S=sessions(hist).sort(function(x,y){return x.t-y.t}),f=function(v){return v==null?"":v},
  s="date,test,tag,left,right,gap_pct_right_vs_left\n"+S.map(function(x){var g=gap(x);return [x.d,NAMES[x.m],'"'+(x.g||"")+'"',f(x.L),f(x.R),g==null?"":g.toFixed(1)].join(",")}).join("\n");
@@ -290,20 +324,29 @@ function buildTindeq(){var S=sessions(hist.filter(function(x){return x.m=="peak"
  return[H].concat(S.map(function(s){var m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(s.d),n=(s.e.filter(function(x){return x.n})[0]||{}).n||"";
   return[m[1]+"-"+m[3]+"-"+m[2]+" "+m[4]+":00",s.g,n,"SI","left/right",s.L==null?"":s.L,s.R==null?"":s.R,bwOf(s.e[0])||""].map(q).join(",")+new Array(17).join(",")})).join("\r\n")+"\r\n"}
 $("tcsv").onclick=function(){saveFile("peakforce_data_left_right_"+nowLocal().slice(0,10)+".csv",buildTindeq(),"text/csv",0)};
-$("clr").onclick=function(){arm($("clr"),function(){hist=[];save();showHist();say("All history deleted.")},"Tap again to delete all")};
+$("clr").onclick=function(){arm($("clr"),function(){var n0=hist.length;hist=[];save();showHist();say("All history deleted.");
+ /* history_deleted: confirmed deletion of all history */
+ trk("history_deleted",{scope:"all",deleted_count:n0,remaining_count:0})},"Tap again to delete all")};
 /* import */
 $("imp").onclick=function(){$("file").click()};
 $("file").onchange=function(){var f=this.files[0];this.value="";if(!f)return;var rd=new FileReader();rd.onload=function(){importCsv(rd.result)};rd.readAsText(f)};
 function csvRow(l){var o=[],c="",q=0;for(var i=0;i<l.length;i++){var ch=l[i];if(q){if(ch=='"'){if(l[i+1]=='"'){c+='"';i++}else q=0}else c+=ch}else if(ch=='"')q=1;else if(ch==","){o.push(c);c=""}else c+=ch}o.push(c);return o}
-function importCsv(s){if(s.trim()[0]=="["){try{var n0=merge(JSON.parse(s));save();showHist();say("Restored "+n0+" results.")}catch(e){say("Backup file not readable.",1)}return}
+function importCsv(s){if(s.trim()[0]=="["){try{var ja=JSON.parse(s),n0=merge(ja);save();showHist();say("Restored "+n0+" results.");
+  /* history_imported: JSON backup restored */
+  trk("history_imported",{source_format:"json_backup",imported_count:n0,skipped_count:Array.isArray(ja)?ja.length-n0:0,outcome:"success"})}
+ catch(e){say("Backup file not readable.",1);trk("history_imported",{source_format:"json_backup",imported_count:0,skipped_count:0,outcome:"failure",error_reason:"backup_not_readable"})}return}
  var L=s.trim().split(/\r?\n/),h=csvRow(L[0]),iD=h.indexOf("date"),iT=h.indexOf("tag"),iC=h.indexOf("comment"),iB=h.indexOf("body weight"),iL=h.indexOf("left max weight"),iR=h.indexOf("right max weight"),n=0,sk=0,seen={};
- if(iD<0||iL<0||iR<0){say("Not recognised. Expected the Tindeq left/right peak force CSV.",1);return}
+ if(iD<0||iL<0||iR<0){say("Not recognised. Expected the Tindeq left/right peak force CSV.",1);
+  /* history_imported: file was not a recognised format */
+  trk("history_imported",{source_format:"unknown",imported_count:0,skipped_count:0,outcome:"failure",error_reason:"unrecognised_format"});return}
  hist.forEach(function(x){seen[x.d+x.h+x.m+x.g]=1});
  L.slice(1).forEach(function(l){var c=csvRow(l),m=/^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(c[iD]);if(!m)return;
   var dd=m[2],mo=m[3];if(+mo>12){dd=m[3];mo=m[2]}var d=m[1]+"-"+mo+"-"+dd+" "+m[4];
   [["L",c[iL]],["R",c[iR]]].forEach(function(p){var v=parseFloat(p[1]),k=d+p[0]+"peak"+(c[iT]||DEFTAG);if(!(v>0))return;if(seen[k]){sk++;return}seen[k]=1;
    hist.push({d:d,m:"peak",h:p[0],v:+v.toFixed(2),g:c[iT]||DEFTAG,bw:parseFloat(c[iB])||0,n:(c[iC]||"").trim(),t:"Imported"+(c[iT]?" ("+c[iT]+")":"")});n++})});
- hist.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});save();showHist();say("Imported "+n+" new results, skipped "+sk+" already saved.")}
+ hist.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});save();showHist();say("Imported "+n+" new results, skipped "+sk+" already saved.");
+ /* history_imported: Tindeq CSV imported */
+ trk("history_imported",{source_format:"tindeq_csv",imported_count:n,skipped_count:sk,outcome:"success"})}
 $("bk").onclick=function(){saveFile("progressor-history.json",JSON.stringify(hist),"application/json",1)};
 initCloud();
 $("auto").checked=AUTO;$("auto").disabled=!!(window.claude&&claude.use);$("auto").onchange=function(){AUTO=this.checked;try{localStorage.setItem("pg_auto",AUTO?"1":"0")}catch(e){}};showAuto();
