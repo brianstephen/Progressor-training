@@ -3,6 +3,7 @@
 ## Unreleased
 - New Settings tab with body weight, peak smoothing, the backup-on-save option, and the optional "Your name or email" setting. When set, it identifies you in Novus analytics. When blank, each browser uses a random ID stored on the device instead of an anonymous visitor.
 - Optional "Your name or email" setting in Settings. When set, it identifies you in Novus analytics. When blank, each browser uses a random ID stored on the device instead of an anonymous visitor.
+- In Peak force mode, the Test message now says to wake the Progressor and tap Connect when no device is connected, and updates on connect and disconnect.
 - Closing the device chooser without picking a Progressor now shows a calm message to wake it and tap Connect again, instead of a red "Could not connect" error.
 
 ## v3.2
