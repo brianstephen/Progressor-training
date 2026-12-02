@@ -50,7 +50,7 @@ label{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;color:var(--
 details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:10px 0;box-shadow:var(--sh)}
 summary{padding:14px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}summary::-webkit-details-marker{display:none}
 summary::after{content:"▾";color:var(--mut)}details[open] summary::after{content:"▴"}details .in{padding:0 14px 8px}
-#tabs{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+#tabs{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
 #tabs button{flex:none;background:none;border:0;border-radius:12px;min-height:54px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;color:var(--mut)}
 #tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tabs button[aria-pressed=true]{color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
@@ -104,11 +104,13 @@ table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px s
 <div id="cloud" class="mut" style="margin:4px 0">Saved on this device only.</div><div id="ht"></div>
 <input id="file" type="file" accept=".csv,.json,text/csv,application/json" class="hide">
 <div class="c"><label style="flex-direction:row;align-items:center;gap:10px;color:var(--fg);font-size:16px"><input id="auto" type="checkbox" style="width:auto;min-height:0;flex:none"> Also download a backup file each time I save</label><div id="autonote" class="mut" style="margin-top:6px"></div></div>
-<div class="c"><label>Your name or email (optional)<input id="who" type="text" autocomplete="off" placeholder="e.g. Sam or sam@example.com"></label><div class="mut" style="margin-top:6px">Shared with usage analytics so your sessions show under your name. Your training history is not shared. Leave blank to stay unnamed.</div></div>
 <div class="row"><button id="imp" class="p">Import or restore</button><button id="bk">Save backup</button></div><div class="row"><button id="tcsv">Export Tindeq CSV</button><button id="csv">Copy CSV</button><button id="clr">Clear history</button></div></section>
+<section id="set" class="hide"><div class="lab" style="margin:4px 0 8px">Settings</div>
+<div class="c"><label>Your name or email (optional)<input id="who" type="text" autocomplete="off" placeholder="e.g. Sam or sam@example.com"></label><div class="mut" style="margin-top:6px">Shared with usage analytics so your sessions show under your name. Your training history is not shared. Leave blank to stay unnamed.</div></div>
+</section>
 <div id="ver" class="mut" style="text-align:center;margin:18px 0 4px"></div>
 </main>
-<nav id="tabs" aria-label="Sections"><button data-t="live" aria-pressed="true" aria-label="Live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live</button><button data-t="test" aria-pressed="false" aria-label="Test"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Test</button><button data-t="prog" aria-pressed="false" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Progress</button><button data-t="best" aria-pressed="false" aria-label="Best"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3"/></svg>Best</button><button data-t="hist" aria-pressed="false" aria-label="History"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button></nav>
+<nav id="tabs" aria-label="Sections"><button data-t="live" aria-pressed="true" aria-label="Live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live</button><button data-t="test" aria-pressed="false" aria-label="Test"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Test</button><button data-t="prog" aria-pressed="false" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Progress</button><button data-t="best" aria-pressed="false" aria-label="Best"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3"/></svg>Best</button><button data-t="hist" aria-pressed="false" aria-label="History"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button><button data-t="set" aria-pressed="false" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button></nav>
 <script>
 /* Novus (Pendo): start with an anonymous visitor; initCloud identifies the signed-in account */
 function pgVid(){var v="";try{v=localStorage.getItem("pg_vid")||"";if(!v){v="pg-"+Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem("pg_vid",v)}}catch(e){}return v}
@@ -178,7 +180,7 @@ function num(i){return Math.max(0,parseFloat($(i).value)||0)}
 /* tabs & selectors */
 document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){
  document.querySelectorAll("#tabs button").forEach(function(x){x.setAttribute("aria-pressed",x==b)});
- var tt=b.dataset.t;tab=tt;window.scrollTo(0,0);["live","test","prog","best","hist"].forEach(function(t){$(t).className=t==tt?"":"hide"});
+ var tt=b.dataset.t;tab=tt;window.scrollTo(0,0);["live","test","prog","best","hist","set"].forEach(function(t){$(t).className=t==tt?"":"hide"});
  if(tt=="hist")showHist();if(tt=="prog")showProg();if(tt=="best")showBest()}});
 function pick(h){hand=h;note();drawBar();$("L").setAttribute("aria-pressed",h=="L");$("R").setAttribute("aria-pressed",h=="R")}
 $("L").onclick=function(){pick("L")};$("R").onclick=function(){pick("R")};
