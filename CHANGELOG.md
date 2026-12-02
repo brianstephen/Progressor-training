@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Copy CSV now waits for the clipboard and shows "Copied" or "Copy failed" on the button for a few seconds, so the result is visible from History.
 - New Settings tab with body weight, peak smoothing, the backup-on-save option, and the optional "Your name or email" setting. When set, it identifies you in Novus analytics. When blank, each browser uses a random ID stored on the device instead of an anonymous visitor.
 - Optional "Your name or email" setting in Settings. When set, it identifies you in Novus analytics. When blank, each browser uses a random ID stored on the device instead of an anonymous visitor.
 - Closing the device chooser without picking a Progressor now shows a calm message to wake it and tap Connect again, instead of a red "Could not connect" error.
