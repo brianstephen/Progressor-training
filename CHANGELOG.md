@@ -8,6 +8,7 @@
 - Optional "Your name or email" setting in Settings. When set, it identifies you in Novus analytics. When blank, each browser uses a random ID stored on the device instead of an anonymous visitor.
 - Import or restore now shows its result (restored, imported, or not recognised) in a status line under the History buttons as well as in the page header.
 - Closing the device chooser without picking a Progressor now shows a calm message to wake it and tap Connect again, instead of a red "Could not connect" error.
+- The `device_connected` Track Event is now sent only for successful connections. Closed device choosers, failed connect attempts, and browsers without Web Bluetooth send `device_not_connected` with an `outcome` of `cancelled`, `failed`, or `unsupported`.
 - Closing the Import or restore file picker without choosing a file now shows "No file chosen. Your history is unchanged." and records a separate `history_import_cancelled` event.
 
 ## v3.2
