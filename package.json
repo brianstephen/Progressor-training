@@ -1,0 +1,14 @@
+{
+  "name": "progressor-training",
+  "private": true,
+  "type": "module",
+  "description": "Dev tooling only. The app itself is the single index.html file and has no build step or runtime dependencies.",
+  "scripts": {
+    "lint": "eslint index.html"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "eslint-plugin-html": "^8.1.0",
+    "globals": "^15.0.0"
+  }
+}
