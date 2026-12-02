@@ -212,7 +212,9 @@ async function link(d,re){dev=d;
  /* device_connected: GATT connection, service lookup and notifications succeeded */
  trk("device_connected",{outcome:"success",device_name:cut(d.name),reconnect:!!re})}
 $("conn").onclick=async function(){
- if(!navigator.bluetooth){say("No Web Bluetooth here. Open this page in Chrome on Android.",1);return}
+ if(!navigator.bluetooth){say("No Web Bluetooth here. Open this page in Chrome on Android.",1);
+  /* device_connected: Connect tapped on a browser without Web Bluetooth */
+  trk("device_connected",{outcome:"unsupported_browser",device_name:"",reconnect:false});return}
  var re=!!dev;try{say("Connecting…");
   if(dev){try{await link(dev,1);return}catch(e){}}
   re=false;say("Scanning…");await link(await navigator.bluetooth.requestDevice({filters:[{namePrefix:"Progressor"}],optionalServices:[SVC]}),0)
