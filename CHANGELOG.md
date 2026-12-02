@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- The Test tab shows a Connect button while no Progressor is connected, with a note that Save turns on once a peak comes in. It uses the same connect flow as the header button and hides once connected.
 - Copy CSV now waits for the clipboard and shows "Copied" or "Copy failed" on the button for a few seconds, so the result is visible from History.
 - New Settings tab with body weight, peak smoothing, the backup-on-save option, and the optional "Your name or email" setting. When set, it identifies you in Novus analytics. When blank, each browser uses a random ID stored on the device instead of an anonymous visitor.
 - Optional "Your name or email" setting in Settings. When set, it identifies you in Novus analytics. When blank, each browser uses a random ID stored on the device instead of an anonymous visitor.
