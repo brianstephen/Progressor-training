@@ -214,7 +214,10 @@ $("conn").onclick=async function(){
  var re=!!dev;try{say("Connecting…");
   if(dev){try{await link(dev,1);return}catch(e){}}
   re=false;say("Scanning…");await link(await navigator.bluetooth.requestDevice({filters:[{namePrefix:"Progressor"}],optionalServices:[SVC]}),0)
- }catch(err){say("Could not connect: "+err.message,1);
+ }catch(err){
+  /* closing the device chooser rejects with NotFoundError ("User cancelled the requestDevice() chooser") */
+  if(err&&err.name=="NotFoundError"&&/cancel/i.test(err.message||""))say("No Progressor picked. Wake it (green flash) and tap Connect to try again.");
+  else say("Could not connect: "+err.message,1);
   /* device_connected: the connect attempt failed */
   trk("device_connected",{outcome:"failure",device_name:cut(dev&&dev.name),reconnect:re,error_message:cut(err&&err.message,100)})}};
 var wl=null;async function keepAwake(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
