@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Copy CSV now waits for the clipboard, so "Copy failed." shows when the copy doesn't work. It also sends the history_exported Track Event with a clipboard delivery method and a success or failure outcome.
 - In Peak force mode, the Test message now asks you to connect the Progressor when it isn't connected, and updates when the device connects or disconnects.
 - The Test tab shows a Connect button while no Progressor is connected, with a note that Save turns on once a peak comes in. It uses the same connect flow as the header button and hides once connected.
 - Copy CSV now waits for the clipboard and shows "Copied" or "Copy failed" on the button for a few seconds, so the result is visible from History.
