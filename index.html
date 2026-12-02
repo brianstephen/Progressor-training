@@ -82,6 +82,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px s
 <div class="card"><div id="phase"></div><canvas id="tcv" style="height:130px"></canvas><div class="readout"><div><span class="lab">Now</span><b id="tnow">0.0</b></div><div><span class="lab">Peak</span><b id="tpk">0.0</b></div></div></div>
 <div class="row"><button id="go" class="p" disabled>Start test</button><button id="rp">Reset peak</button><button id="dis">Clear both</button><button id="tare2" disabled>Zero</button></div>
 <div class="c" id="res">Pull on the Progressor. Each hand's peak updates by itself. Tap Save when you are happy.</div>
+<div class="c" id="tconnrow"><div class="mut">No Progressor connected. Save turns on after a peak comes in, so connect first.</div><div class="row" style="margin-bottom:0"><button id="tconn" class="p">Connect</button></div></div>
 <div class="row hide" id="svrow"><button id="svr" class="p">Save this result</button></div>
 <details id="setup"><summary><span id="sumtxt">Test setup</span></summary><div class="in">
 <div class="row"><label>Test<select id="mode"><option value="peak">Peak force</option><option value="end">Endurance</option><option value="rfd">Rate of force development</option><option value="rep">Repeaters</option><option value="max7">7 s hold</option><option value="cf">Critical force</option></select></label></div>
@@ -197,7 +198,7 @@ async function link(d,re){dev=d;
  if(!d._h){d._h=1;d.addEventListener("gattserverdisconnected",function(){
   /* device_disconnected: the Progressor dropped the Bluetooth connection */
   trk("device_disconnected",{device_name:cut(d.name),test_running:!!run,test_mode:run?run.m:"none",packets_received:pk,weight_samples:ws});
-  abortRun("disconnect");$("go").disabled=true;$("tare").disabled=true;$("tare2").disabled=true;$("rs").disabled=true;$("dbg").textContent="";$("conn").style.display="";$("dot").className="";say("Disconnected. Tap Connect to reconnect.",1)})}
+  abortRun("disconnect");$("go").disabled=true;$("tare").disabled=true;$("tare2").disabled=true;$("rs").disabled=true;$("dbg").textContent="";$("conn").style.display="";$("tconnrow").style.display="";$("dot").className="";say("Disconnected. Tap Connect to reconnect.",1)})}
  var failed=false;
  try{
  var sv=await tmo(d.gatt.connect(),10000,"Bluetooth connect"),v=await tmo(sv.getPrimaryService(SVC),8000,"Service lookup"),dc=await tmo(v.getCharacteristic(DATA),8000,"Data characteristic lookup");ctrl=await tmo(v.getCharacteristic(CTRL),8000,"Control characteristic lookup");q=Promise.resolve();
@@ -208,7 +209,7 @@ async function link(d,re){dev=d;
  setTimeout(function(){if(!failed&&ws===0&&dev&&dev.gatt.connected)say("Connected, but no weight data. Tap Restart data, or reconnect.",1)},8000);
  await tmo(Promise.resolve(W([0x6F])),8000,"Battery command");await tmo(Promise.resolve(W([0x65])),8000,"Start command")
  }catch(e){failed=true;throw e}
- $("go").disabled=false;$("tare").disabled=false;$("tare2").disabled=false;$("rs").disabled=false;say("Connected: "+d.name);$("conn").style.display="none";$("dot").className="on";keepAwake();
+ $("go").disabled=false;$("tare").disabled=false;$("tare2").disabled=false;$("rs").disabled=false;say("Connected: "+d.name);$("conn").style.display="none";$("tconnrow").style.display="none";$("dot").className="on";keepAwake();
  /* device_connected: GATT connection, service lookup and notifications succeeded */
  trk("device_connected",{outcome:"success",device_name:cut(d.name),reconnect:!!re})}
 $("conn").onclick=async function(){
@@ -222,6 +223,7 @@ $("conn").onclick=async function(){
   else say("Could not connect: "+err.message,1);
   /* device_connected: the connect attempt failed */
   trk("device_connected",{outcome:"failure",device_name:cut(dev&&dev.name),reconnect:re,error_message:cut(err&&err.message,100)})}};
+$("tconn").onclick=function(){$("conn").onclick()};
 var wl=null;async function keepAwake(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&dev&&dev.gatt.connected)keepAwake()});
 function onData(e){var v=e.target.value,tag=v.getUint8(0),n=v.getUint8(1);pk++;lt=tag+"/"+n;
