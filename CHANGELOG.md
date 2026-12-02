@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.2
+- Connecting no longer hangs on "Scanning…" if a Bluetooth step never returns. Each step now times out and the message names the step that failed.
+- The restart and "no weight data" fallbacks are set up before the start commands are sent.
+
 ## v3.1
 - Novus (Pendo) analytics: install script in the page head, anonymous start on load, and the signed-in account ID when history syncs to Claude.
 - Pendo Track Events for connection, test, save, personal best, import, export, delete and cloud sync outcomes. They do nothing when the Pendo agent is not loaded.
