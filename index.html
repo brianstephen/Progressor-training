@@ -165,7 +165,7 @@ function say(t,e){$("st").textContent=t;$("st").className=e?"err":""}
 function trk(ev,p){try{if(window.pendo&&typeof pendo.track=="function")pendo.track(ev,p)}catch(e){}}
 function cut(v,n){return String(v==null?"":v).slice(0,n||50)}
 function r2(v){return v==null||!isFinite(v)?null:Math.round(v*100)/100}
-var VERSION="v3.1 · 1 Dec 2026";document.getElementById("ver").textContent="Version "+VERSION;document.title="Progressor "+VERSION.split(" ")[0];
+var VERSION="v3.2 · 2 Dec 2026";document.getElementById("ver").textContent="Version "+VERSION;document.title="Progressor "+VERSION.split(" ")[0];
 var pk=0,ws=0,lt="",lastAll=[];
 var q=Promise.resolve(),rsb=0;
 function W(b){if(!ctrl)return 0;var u=new Uint8Array(b);
@@ -187,16 +187,22 @@ $("rp").onclick=function(){if(run)return;cur[hand]=null;drawBar()};
 async function restart(){if(rsb)return;rsb=1;try{await W([0x66]);await new Promise(function(r){setTimeout(r,200)});await W([0x65])}catch(e){say("Restart failed: "+e.message,1)}rsb=0}
 $("rs").onclick=restart;
 /* connection */
+function tmo(p,ms,l){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error(l+" timed out"))},ms);p.then(function(x){clearTimeout(t);res(x)},function(e){clearTimeout(t);rej(new Error(l+": "+(e&&e.message||e)))})})}
 async function link(d,re){dev=d;
  if(!d._h){d._h=1;d.addEventListener("gattserverdisconnected",function(){
   /* device_disconnected: the Progressor dropped the Bluetooth connection */
   trk("device_disconnected",{device_name:cut(d.name),test_running:!!run,test_mode:run?run.m:"none",packets_received:pk,weight_samples:ws});
   abortRun("disconnect");$("go").disabled=true;$("tare").disabled=true;$("tare2").disabled=true;$("rs").disabled=true;$("dbg").textContent="";$("conn").style.display="";$("dot").className="";say("Disconnected. Tap Connect to reconnect.",1)})}
- var sv=await d.gatt.connect(),v=await sv.getPrimaryService(SVC),dc=await v.getCharacteristic(DATA);ctrl=await v.getCharacteristic(CTRL);q=Promise.resolve();
- await dc.startNotifications();dc.addEventListener("characteristicvaluechanged",onData);
- pk=0;ws=0;await W([0x6F]);await W([0x65]);
- [1500,3500,6000].forEach(function(ms){setTimeout(function(){if(ws===0&&dev&&dev.gatt.connected)restart()},ms)});
- setTimeout(function(){if(ws===0&&dev&&dev.gatt.connected)say("Connected, but no weight data. Tap Restart data, or reconnect.",1)},8000);
+ var failed=false;
+ try{
+ var sv=await tmo(d.gatt.connect(),10000,"Bluetooth connect"),v=await tmo(sv.getPrimaryService(SVC),8000,"Service lookup"),dc=await tmo(v.getCharacteristic(DATA),8000,"Data characteristic lookup");ctrl=await tmo(v.getCharacteristic(CTRL),8000,"Control characteristic lookup");q=Promise.resolve();
+ await tmo(dc.startNotifications(),8000,"Start notifications");dc.addEventListener("characteristicvaluechanged",onData);
+ pk=0;ws=0;
+ /* fallbacks are set before the commands so they still run if a command never returns */
+ [1500,3500,6000].forEach(function(ms){setTimeout(function(){if(!failed&&ws===0&&dev&&dev.gatt.connected)restart()},ms)});
+ setTimeout(function(){if(!failed&&ws===0&&dev&&dev.gatt.connected)say("Connected, but no weight data. Tap Restart data, or reconnect.",1)},8000);
+ await tmo(Promise.resolve(W([0x6F])),8000,"Battery command");await tmo(Promise.resolve(W([0x65])),8000,"Start command")
+ }catch(e){failed=true;throw e}
  $("go").disabled=false;$("tare").disabled=false;$("tare2").disabled=false;$("rs").disabled=false;say("Connected: "+d.name);$("conn").style.display="none";$("dot").className="on";keepAwake();
  /* device_connected: GATT connection, service lookup and notifications succeeded */
  trk("device_connected",{outcome:"success",device_name:cut(d.name),reconnect:!!re})}
