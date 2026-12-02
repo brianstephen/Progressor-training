@@ -21,6 +21,7 @@ No build step, no dependencies and no server. Open `index.html` in Chrome.
 4. **Progress**: left and right over time, filter by test, period, tag and unit (kg or % body weight). A second chart shows the left/right gap with ±10% guide lines.
 5. **Best**: personal bests per hand, best total session, most balanced session, top 10.
 6. **History**: one card per session with both hands, tag, note, delete and edit note.
+7. **Settings**: body weight, peak smoothing, the backup-on-save option, and an optional name or email. When set, it identifies you in usage analytics. Your training history is not shared.
 
 Nothing is saved until you tap Save. Tags default to `Low 22mm`; change `DEFTAG` in the script to change that.
 
