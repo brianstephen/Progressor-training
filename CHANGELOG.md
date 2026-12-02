@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Optional "Your name or email" setting in Settings. When set, it identifies you in Novus analytics. When blank, each browser uses a random ID stored on the device instead of an anonymous visitor.
+
 ## v3.2
 - Connecting no longer hangs on "Scanning…" if a Bluetooth step never returns. Each step now times out and the message names the step that failed.
 - The restart and "no weight data" fallbacks are set up before the start commands are sent.

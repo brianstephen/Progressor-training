@@ -104,13 +104,16 @@ table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px s
 <div id="cloud" class="mut" style="margin:4px 0">Saved on this device only.</div><div id="ht"></div>
 <input id="file" type="file" accept=".csv,.json,text/csv,application/json" class="hide">
 <div class="c"><label style="flex-direction:row;align-items:center;gap:10px;color:var(--fg);font-size:16px"><input id="auto" type="checkbox" style="width:auto;min-height:0;flex:none"> Also download a backup file each time I save</label><div id="autonote" class="mut" style="margin-top:6px"></div></div>
+<div class="c"><label>Your name or email (optional)<input id="who" type="text" autocomplete="off" placeholder="e.g. Sam or sam@example.com"></label><div class="mut" style="margin-top:6px">Shared with usage analytics so your sessions show under your name. Your training history is not shared. Leave blank to stay unnamed.</div></div>
 <div class="row"><button id="imp" class="p">Import or restore</button><button id="bk">Save backup</button></div><div class="row"><button id="tcsv">Export Tindeq CSV</button><button id="csv">Copy CSV</button><button id="clr">Clear history</button></div></section>
 <div id="ver" class="mut" style="text-align:center;margin:18px 0 4px"></div>
 </main>
 <nav id="tabs" aria-label="Sections"><button data-t="live" aria-pressed="true" aria-label="Live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live</button><button data-t="test" aria-pressed="false" aria-label="Test"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Test</button><button data-t="prog" aria-pressed="false" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Progress</button><button data-t="best" aria-pressed="false" aria-label="Best"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3"/></svg>Best</button><button data-t="hist" aria-pressed="false" aria-label="History"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button></nav>
 <script>
 /* Novus (Pendo): start with an anonymous visitor; initCloud identifies the signed-in account */
-try{pendo.initialize({visitor:{id:""}})}catch(e){}
+function pgVid(){var v="";try{v=localStorage.getItem("pg_vid")||"";if(!v){v="pg-"+Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem("pg_vid",v)}}catch(e){}return v}
+function pgVisitor(){var n="";try{n=(localStorage.getItem("pg_user")||"").trim()}catch(e){}var o={id:n||pgVid()};if(n){if(n.indexOf("@")>0)o.email=n;else o.full_name=n}return o}
+try{pendo.initialize({visitor:pgVisitor()})}catch(e){}
 var SVC="7e4e1701-1ea6-40c9-9dcc-13d34ffead57",DATA="7e4e1702-1ea6-40c9-9dcc-13d34ffead57",CTRL="7e4e1703-1ea6-40c9-9dcc-13d34ffead57";
 var $=function(i){return document.getElementById(i)},ctrl,dev,buf=[],run=null,hand="R",tab="live",lmx=0,hist=[];
 var DEFTAG="Low 22mm",inited={},NAMES={peak:"Peak force",end:"Endurance",rfd:"RFD",rep:"Repeaters",max7:"7 s hold",cf:"Critical force"};
@@ -128,7 +131,7 @@ function merge(a){var seen={},n=0;hist.forEach(function(x){seen[x.d+x.h+x.m+x.g]
  a.forEach(function(x){if(!x||!x.d)return;norm(x);var k=x.d+x.h+x.m+x.g;if(!seen[k]){seen[k]=1;hist.push(x);n++}});
  hist.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});return n}
 async function initCloud(){try{if(!window.claude||!claude.use)return;var u=await claude.use("user"),db=await claude.use("db");if(!u||!db)return;
- var id=await u.id();if(!id)return;try{pendo.identify({visitor:{id:id}})}catch(e){}cdoc=db.collection("data/users/"+id).doc("history");var sn=await cdoc.get();
+ var id=await u.id();if(!id)return;var nm="";try{nm=(localStorage.getItem("pg_user")||"").trim()}catch(e){}if(!nm){try{pendo.identify({visitor:{id:id}})}catch(e){}}cdoc=db.collection("data/users/"+id).doc("history");var sn=await cdoc.get();
  var mc=0;if(sn.exists){try{mc=merge(JSON.parse(sn.data().h))}catch(e){}}
  save();showHist();$("cloud").textContent="Synced to your Claude account (private to you).";
  /* cloud_history_synced: account history loaded and merged at startup */
@@ -388,6 +391,8 @@ function showProg(){refreshTags();var m=$("pm").value,rg=+$("pg").value,cut=rg?D
  var u=bwU?" % body weight":m=="rfd"?" kg/s":" kg",nl=rows.filter(function(x){return x.n}).sort(function(a,b){return T(b.d)-T(a.d)}),seen={},nh="";nl.forEach(function(x){if(!seen[x.d]){seen[x.d]=1;nh+="<br>"+fd(T(x.d))+": "+esc(x.n)}});$("ps").innerHTML=[sm("Left",Lp),sm("Right",Rp)].concat(A.length?[sm("Gap %",A).replace(/, best .*?, change/,", change")]:[]).join("<br><br>")+"<br><br><span style='color:var(--mut)'>Values in"+u+".</span>"+(nh?"<br><br>Notes:"+nh:"")}
 try{$("tag").value=localStorage.getItem("pg_tag")||DEFTAG}catch(e){}
 $("tag").onchange=function(){if(!this.value.trim())this.value=DEFTAG;setupSum();try{localStorage.setItem("pg_tag",$("tag").value.trim())}catch(e){}};
+try{$("who").value=localStorage.getItem("pg_user")||""}catch(e){}
+$("who").onchange=function(){var v=this.value.trim();this.value=v;try{if(v)localStorage.setItem("pg_user",v);else localStorage.removeItem("pg_user")}catch(e){}try{pendo.identify({visitor:pgVisitor()})}catch(e){}};
 $("bw").value=BW||"";$("bw").onchange=function(){BW=parseFloat(this.value)||0;try{localStorage.setItem("pg_bw",String(BW))}catch(e){}};
 $("sm").value=String(SM);$("sm").onchange=function(){SM=parseFloat(this.value)||0;try{localStorage.setItem("pg_sm",String(SM))}catch(e){}};
 setupSum();
