@@ -331,9 +331,9 @@ function showHist(){refreshTags();showAuto();var t=$("ht"),a=hist.filter(functio
    /* history_deleted: confirmed deletion of one session */
    trk("history_deleted",{scope:"session",deleted_count:n0-hist.length,test_mode:s.m,tag:cut(s.g),remaining_count:hist.length})},"Delete?")};
   box.appendChild(eb);box.appendChild(b);el.appendChild(box);t.appendChild(el)})}
-$("csv").onclick=function(){var S=sessions(hist).sort(function(x,y){return x.t-y.t}),f=function(v){return v==null?"":v},
+$("csv").onclick=async function(){var S=sessions(hist).sort(function(x,y){return x.t-y.t}),f=function(v){return v==null?"":v},
  s="date,test,tag,left,right,gap_pct_right_vs_left\n"+S.map(function(x){var g=gap(x);return [x.d,NAMES[x.m],'"'+(x.g||"")+'"',f(x.L),f(x.R),g==null?"":g.toFixed(1)].join(",")}).join("\n");
- try{navigator.clipboard.writeText(s);say("CSV copied.")}catch(e){say("Copy failed.",1)}};
+ try{await navigator.clipboard.writeText(s);say("CSV copied.")}catch(e){say("Copy failed.",1)}};
 function buildTindeq(){var S=sessions(hist.filter(function(x){return x.m=="peak"})).sort(function(a,b){return a.t-b.t}),
  H="date,tag,comment,unit,type,left max weight,right max weight,body weight,moment arm length left,moment arm length right,left force/BW,right force/BW,left torque,right torque,left torque/BW,right torque/BW,left %BW,right %BW,LSI force/BW,LSI torque/BW,norm force,norm force/BW,norm torque,norm torque/BW",
  q=function(v){v=String(v==null?"":v);return/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
