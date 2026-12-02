@@ -2,6 +2,7 @@
 
 ## Unreleased
 - Optional "Your name or email" setting in Settings. When set, it identifies you in Novus analytics. When blank, each browser uses a random ID stored on the device instead of an anonymous visitor.
+- Closing the device chooser without picking a Progressor now shows a calm message to wake it and tap Connect again, instead of a red "Could not connect" error.
 
 ## v3.2
 - Connecting no longer hangs on "Scanning…" if a Bluetooth step never returns. Each step now times out and the message names the step that failed.
