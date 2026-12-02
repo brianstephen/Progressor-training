@@ -21,7 +21,7 @@ main{max-width:520px;margin:0 auto;padding:12px 14px 96px}
 h1,.num,.big b,#bar b,.readout b,.sd b,.c strong{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 h1{font-size:28px;line-height:1;margin:0 0 3px;font-weight:700}
 #top{display:flex;align-items:center;gap:10px;margin:2px 0 10px}#top .t{flex:1;min-width:0}
-#st{color:var(--mut);font-size:15px;line-height:1.25}#st.err{color:var(--warn)}#dbg{color:var(--mut);font-size:12.5px;min-height:0}
+#st{color:var(--mut);font-size:15px;line-height:1.25}#st.err{color:var(--warn)}#impst.err{color:var(--warn)}#dbg{color:var(--mut);font-size:12.5px;min-height:0}
 #dot{width:12px;height:12px;border-radius:50%;background:var(--line);box-shadow:inset 0 0 0 1.5px var(--mut);flex:none}#dot.on{background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
 #bat{color:var(--mut);font-size:15px;font-weight:600}
 button,select,input{font:inherit;color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:46px}
@@ -82,6 +82,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px s
 <div class="card"><div id="phase"></div><canvas id="tcv" style="height:130px"></canvas><div class="readout"><div><span class="lab">Now</span><b id="tnow">0.0</b></div><div><span class="lab">Peak</span><b id="tpk">0.0</b></div></div></div>
 <div class="row"><button id="go" class="p" disabled>Start test</button><button id="rp">Reset peak</button><button id="dis">Clear both</button><button id="tare2" disabled>Zero</button></div>
 <div class="c" id="res">Pull on the Progressor. Each hand's peak updates by itself. Tap Save when you are happy.</div>
+<div class="c" id="tconnrow"><div class="mut">No Progressor connected. Save turns on after a peak comes in, so connect first.</div><div class="row" style="margin-bottom:0"><button id="tconn" class="p">Connect</button></div></div>
 <div class="row hide" id="svrow"><button id="svr" class="p">Save this result</button></div>
 <details id="setup"><summary><span id="sumtxt">Test setup</span></summary><div class="in">
 <div class="row"><label>Test<select id="mode"><option value="peak">Peak force</option><option value="end">Endurance</option><option value="rfd">Rate of force development</option><option value="rep">Repeaters</option><option value="max7">7 s hold</option><option value="cf">Critical force</option></select></label></div>
@@ -102,7 +103,7 @@ table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px s
 <section id="hist" class="hide"><div class="filters"><label>Sort<select id="hs"><option value="d">Newest first</option><option value="v">Highest weight first</option></select></label><label>Tag<select id="hg"><option value="all">All tags</option></select></label><label>Test<select id="hm"><option value="all">All</option><option value="peak">Peak force</option><option value="end">Endurance</option><option value="rfd">RFD</option><option value="rep">Repeaters</option><option value="max7">7 s hold</option><option value="cf">Critical force</option></select></label></div>
 <div id="cloud" class="mut" style="margin:4px 0">Saved on this device only.</div><div id="ht"></div>
 <input id="file" type="file" accept=".csv,.json,text/csv,application/json" class="hide">
-<div class="row"><button id="imp" class="p">Import or restore</button><button id="bk">Save backup</button></div><div class="row"><button id="tcsv">Export Tindeq CSV</button><button id="csv">Copy CSV</button><button id="clr">Clear history</button></div></section>
+<div class="row"><button id="imp" class="p">Import or restore</button><button id="bk">Save backup</button></div><div id="impst" class="mut" role="status"></div><div class="row"><button id="tcsv">Export Tindeq CSV</button><button id="csv">Copy CSV</button><button id="clr">Clear history</button></div></section>
 <section id="set" class="hide"><div class="lab" style="margin:4px 0 8px">Settings</div>
 <div class="row"><label>Body weight (kg)<input id="bw" type="number" inputmode="decimal" step="0.1"></label><label>Peak smoothing<select id="sm"><option value="0">Off</option><option value="0.1">0.1 s</option><option value="0.25">0.25 s</option></select></label></div>
 <div class="c"><label style="flex-direction:row;align-items:center;gap:10px;color:var(--fg);font-size:16px"><input id="auto" type="checkbox" style="width:auto;min-height:0;flex:none"> Also download a backup file each time I save</label><div id="autonote" class="mut" style="margin-top:6px"></div></div>
@@ -143,7 +144,7 @@ var BW=0,SM=0.1;try{BW=parseFloat(localStorage.getItem("pg_bw"))||0;var s0=local
 function bwOf(x){return x.bw>0?x.bw:BW>0?BW:0}
 var cur={L:null,R:null},pend=null;
 function setupSum(){var m=$("mode").value;$("sumtxt").textContent="Test setup · "+(NAMES[m]||"")+" · "+($("tag").value||DEFTAG)}
-function note(){if(run)return;var m=$("mode").value;if(m=="peak"){$("phase").textContent=(hand=="L"?"Left":"Right")+" hand · pulling";$("res").textContent="Pull on the Progressor. Each hand's peak updates by itself. Tap Save when you are happy."}
+function note(){if(run)return;var m=$("mode").value;if(m=="peak"){$("phase").textContent=(hand=="L"?"Left":"Right")+" hand · pulling";$("res").textContent=dev&&dev.gatt.connected?"Pull on the Progressor. Each hand's peak updates by itself. Tap Save when you are happy.":"Connect the Progressor first. Tap Connect at the top, then pull. Save turns on once a peak is recorded."}
  else if($("phase").textContent.indexOf("· pulling")>0){$("phase").textContent="";$("res").textContent="Choose a hand at the top, then tap Start test. Nothing is saved until you tap Save."}}
 function trackPeak(kg,t){if(tab!=="test"||$("mode").value!=="peak")return;var w=SM*1000,sum=0,n=0;
  for(var i=buf.length-1;i>=0&&(n==0||t-buf[i].t<=w);i--){sum+=buf[i].kg;n++}var v=n?sum/n:kg;if(v<1)return;if(v>(cur[hand]||0)){cur[hand]=v;drawBar()}}
@@ -166,6 +167,7 @@ async function saveFile(name,data,mime,bk){try{var d=window.claude&&claude.use?a
 function autoBackup(){if(!AUTO||(window.claude&&claude.use))return;try{var nm="progressor-history-"+nowLocal().slice(0,10)+".json",js=JSON.stringify(hist);dl(nm,js,"application/json",1);trkExp(nm,js,"application/json","auto","browser_download")}catch(e){}}
 function esc(v){return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function say(t,e){$("st").textContent=t;$("st").className=e?"err":""}
+function impSay(t,e){say(t,e);$("impst").textContent=t;$("impst").className=e?"mut err":"mut"}
 /* Pendo Track Events: no-op when the Pendo agent is not loaded; tracking never breaks the app */
 function trk(ev,p){try{if(window.pendo&&typeof pendo.track=="function")pendo.track(ev,p)}catch(e){}}
 function cut(v,n){return String(v==null?"":v).slice(0,n||50)}
@@ -197,7 +199,7 @@ async function link(d,re){dev=d;
  if(!d._h){d._h=1;d.addEventListener("gattserverdisconnected",function(){
   /* device_disconnected: the Progressor dropped the Bluetooth connection */
   trk("device_disconnected",{device_name:cut(d.name),test_running:!!run,test_mode:run?run.m:"none",packets_received:pk,weight_samples:ws});
-  abortRun("disconnect");$("go").disabled=true;$("tare").disabled=true;$("tare2").disabled=true;$("rs").disabled=true;$("dbg").textContent="";$("conn").style.display="";$("dot").className="";say("Disconnected. Tap Connect to reconnect.",1)})}
+  abortRun("disconnect");$("go").disabled=true;$("tare").disabled=true;$("tare2").disabled=true;$("rs").disabled=true;$("dbg").textContent="";$("conn").style.display="";$("tconnrow").style.display="";$("dot").className="";say("Disconnected. Tap Connect to reconnect.",1)})}
  var failed=false;
  try{
  var sv=await tmo(d.gatt.connect(),10000,"Bluetooth connect"),v=await tmo(sv.getPrimaryService(SVC),8000,"Service lookup"),dc=await tmo(v.getCharacteristic(DATA),8000,"Data characteristic lookup");ctrl=await tmo(v.getCharacteristic(CTRL),8000,"Control characteristic lookup");q=Promise.resolve();
@@ -208,7 +210,7 @@ async function link(d,re){dev=d;
  setTimeout(function(){if(!failed&&ws===0&&dev&&dev.gatt.connected)say("Connected, but no weight data. Tap Restart data, or reconnect.",1)},8000);
  await tmo(Promise.resolve(W([0x6F])),8000,"Battery command");await tmo(Promise.resolve(W([0x65])),8000,"Start command")
  }catch(e){failed=true;throw e}
- $("go").disabled=false;$("tare").disabled=false;$("tare2").disabled=false;$("rs").disabled=false;say("Connected: "+d.name);$("conn").style.display="none";$("dot").className="on";keepAwake();
+ $("go").disabled=false;$("tare").disabled=false;$("tare2").disabled=false;$("rs").disabled=false;say("Connected: "+d.name);$("conn").style.display="none";$("tconnrow").style.display="none";$("dot").className="on";keepAwake();
  /* device_connected: GATT connection, service lookup and notifications succeeded */
  trk("device_connected",{outcome:"success",device_name:cut(d.name),reconnect:!!re})}
 $("conn").onclick=async function(){
@@ -332,9 +334,14 @@ function showHist(){refreshTags();showAuto();var t=$("ht"),a=hist.filter(functio
    /* history_deleted: confirmed deletion of one session */
    trk("history_deleted",{scope:"session",deleted_count:n0-hist.length,test_mode:s.m,tag:cut(s.g),remaining_count:hist.length})},"Delete?")};
   box.appendChild(eb);box.appendChild(b);el.appendChild(box);t.appendChild(el)})}
-$("csv").onclick=function(){var S=sessions(hist).sort(function(x,y){return x.t-y.t}),f=function(v){return v==null?"":v},
+$("csv").onclick=function(){var b=this,S=sessions(hist).sort(function(x,y){return x.t-y.t}),f=function(v){return v==null?"":v},
  s="date,test,tag,left,right,gap_pct_right_vs_left\n"+S.map(function(x){var g=gap(x);return [x.d,NAMES[x.m],'"'+(x.g||"")+'"',f(x.L),f(x.R),g==null?"":g.toFixed(1)].join(",")}).join("\n");
- try{navigator.clipboard.writeText(s);say("CSV copied.")}catch(e){say("Copy failed.",1)}};
+ /* Show the result on the button too: the header status line can be off screen in History */
+ function done(ok){say(ok?"CSV copied.":"Copy failed.",!ok);clearTimeout(b._t);b.textContent=ok?"Copied":"Copy failed";b._t=setTimeout(function(){b.textContent="Copy CSV"},3000)}
+ try{navigator.clipboard.writeText(s).then(function(){done(1)},function(){done(0)})}catch(e){done(0)}};
+$("csv").onclick=async function(){var S=sessions(hist).sort(function(x,y){return x.t-y.t}),f=function(v){return v==null?"":v},
+ s="date,test,tag,left,right,gap_pct_right_vs_left\n"+S.map(function(x){var g=gap(x);return [x.d,NAMES[x.m],'"'+(x.g||"")+'"',f(x.L),f(x.R),g==null?"":g.toFixed(1)].join(",")}).join("\n");
+ try{await navigator.clipboard.writeText(s);say("CSV copied.")}catch(e){say("Copy failed.",1)}};
 function buildTindeq(){var S=sessions(hist.filter(function(x){return x.m=="peak"})).sort(function(a,b){return a.t-b.t}),
  H="date,tag,comment,unit,type,left max weight,right max weight,body weight,moment arm length left,moment arm length right,left force/BW,right force/BW,left torque,right torque,left torque/BW,right torque/BW,left %BW,right %BW,LSI force/BW,LSI torque/BW,norm force,norm force/BW,norm torque,norm torque/BW",
  q=function(v){v=String(v==null?"":v);return/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -346,14 +353,17 @@ $("clr").onclick=function(){arm($("clr"),function(){var n0=hist.length;hist=[];s
  trk("history_deleted",{scope:"all",deleted_count:n0,remaining_count:0})},"Tap again to delete all")};
 /* import */
 $("imp").onclick=function(){$("file").click()};
-$("file").onchange=function(){var f=this.files[0];this.value="";if(!f)return;var rd=new FileReader();rd.onload=function(){importCsv(rd.result)};rd.readAsText(f)};
+/* history_import_cancelled: the file picker closed without a file */
+function noFile(){say("No file chosen. Your history is unchanged.");trk("history_import_cancelled",{reason:"no_file_chosen"})}
+$("file").oncancel=noFile;
+$("file").onchange=function(){var f=this.files[0];this.value="";if(!f){noFile();return}var rd=new FileReader();rd.onload=function(){importCsv(rd.result)};rd.readAsText(f)};
 function csvRow(l){var o=[],c="",q=0;for(var i=0;i<l.length;i++){var ch=l[i];if(q){if(ch=='"'){if(l[i+1]=='"'){c+='"';i++}else q=0}else c+=ch}else if(ch=='"')q=1;else if(ch==","){o.push(c);c=""}else c+=ch}o.push(c);return o}
-function importCsv(s){if(s.trim()[0]=="["){try{var ja=JSON.parse(s),n0=merge(ja);save();showHist();say("Restored "+n0+" results.");
+function importCsv(s){if(s.trim()[0]=="["){try{var ja=JSON.parse(s),n0=merge(ja);save();showHist();impSay("Restored "+n0+" results.");
   /* history_imported: JSON backup restored */
   trk("history_imported",{source_format:"json_backup",imported_count:n0,skipped_count:Array.isArray(ja)?ja.length-n0:0,outcome:"success"})}
- catch(e){say("Backup file not readable.",1);trk("history_imported",{source_format:"json_backup",imported_count:0,skipped_count:0,outcome:"failure",error_reason:"backup_not_readable"})}return}
+ catch(e){impSay("Backup file not readable.",1);trk("history_imported",{source_format:"json_backup",imported_count:0,skipped_count:0,outcome:"failure",error_reason:"backup_not_readable"})}return}
  var L=s.trim().split(/\r?\n/),h=csvRow(L[0]),iD=h.indexOf("date"),iT=h.indexOf("tag"),iC=h.indexOf("comment"),iB=h.indexOf("body weight"),iL=h.indexOf("left max weight"),iR=h.indexOf("right max weight"),n=0,sk=0,seen={};
- if(iD<0||iL<0||iR<0){say("Not recognised. Expected the Tindeq left/right peak force CSV.",1);
+ if(iD<0||iL<0||iR<0){impSay("Not recognised. Expected the Tindeq left/right peak force CSV.",1);
   /* history_imported: file was not a recognised format */
   trk("history_imported",{source_format:"unknown",imported_count:0,skipped_count:0,outcome:"failure",error_reason:"unrecognised_format"});return}
  hist.forEach(function(x){seen[x.d+x.h+x.m+x.g]=1});
@@ -361,7 +371,7 @@ function importCsv(s){if(s.trim()[0]=="["){try{var ja=JSON.parse(s),n0=merge(ja)
   var dd=m[2],mo=m[3];if(+mo>12){dd=m[3];mo=m[2]}var d=m[1]+"-"+mo+"-"+dd+" "+m[4];
   [["L",c[iL]],["R",c[iR]]].forEach(function(p){var v=parseFloat(p[1]),k=d+p[0]+"peak"+(c[iT]||DEFTAG);if(!(v>0))return;if(seen[k]){sk++;return}seen[k]=1;
    hist.push({d:d,m:"peak",h:p[0],v:+v.toFixed(2),g:c[iT]||DEFTAG,bw:parseFloat(c[iB])||0,n:(c[iC]||"").trim(),t:"Imported"+(c[iT]?" ("+c[iT]+")":"")});n++})});
- hist.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});save();showHist();say("Imported "+n+" new results, skipped "+sk+" already saved.");
+ hist.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});save();showHist();impSay("Imported "+n+" new results, skipped "+sk+" already saved.");
  /* history_imported: Tindeq CSV imported */
  trk("history_imported",{source_format:"tindeq_csv",imported_count:n,skipped_count:sk,outcome:"success"})}
 $("bk").onclick=function(){saveFile("progressor-history.json",JSON.stringify(hist),"application/json",1)};

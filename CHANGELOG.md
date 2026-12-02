@@ -1,10 +1,15 @@
 # Changelog
 
 ## Unreleased
+- In Peak force mode, the Test message now asks you to connect the Progressor when it isn't connected, and updates when the device connects or disconnects.
+- The Test tab shows a Connect button while no Progressor is connected, with a note that Save turns on once a peak comes in. It uses the same connect flow as the header button and hides once connected.
+- Copy CSV now waits for the clipboard and shows "Copied" or "Copy failed" on the button for a few seconds, so the result is visible from History.
 - New Settings tab with body weight, peak smoothing, the backup-on-save option, and the optional "Your name or email" setting. When set, it identifies you in Novus analytics. When blank, each browser uses a random ID stored on the device instead of an anonymous visitor.
 - Optional "Your name or email" setting in Settings. When set, it identifies you in Novus analytics. When blank, each browser uses a random ID stored on the device instead of an anonymous visitor.
+- Import or restore now shows its result (restored, imported, or not recognised) in a status line under the History buttons as well as in the page header.
 - Closing the device chooser without picking a Progressor now shows a calm message to wake it and tap Connect again, instead of a red "Could not connect" error.
 - The `device_connected` Track Event is now sent only for successful connections. Closed device choosers, failed connect attempts, and browsers without Web Bluetooth send `device_not_connected` with an `outcome` of `cancelled`, `failed`, or `unsupported`.
+- Closing the Import or restore file picker without choosing a file now shows "No file chosen. Your history is unchanged." and records a separate `history_import_cancelled` event.
 
 ## v3.2
 - Connecting no longer hangs on "Scanning…" if a Bluetooth step never returns. Each step now times out and the message names the step that failed.
