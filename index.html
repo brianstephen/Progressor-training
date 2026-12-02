@@ -343,7 +343,10 @@ $("clr").onclick=function(){arm($("clr"),function(){var n0=hist.length;hist=[];s
  trk("history_deleted",{scope:"all",deleted_count:n0,remaining_count:0})},"Tap again to delete all")};
 /* import */
 $("imp").onclick=function(){$("file").click()};
-$("file").onchange=function(){var f=this.files[0];this.value="";if(!f)return;var rd=new FileReader();rd.onload=function(){importCsv(rd.result)};rd.readAsText(f)};
+/* history_import_cancelled: the file picker closed without a file */
+function noFile(){say("No file chosen. Your history is unchanged.");trk("history_import_cancelled",{reason:"no_file_chosen"})}
+$("file").oncancel=noFile;
+$("file").onchange=function(){var f=this.files[0];this.value="";if(!f){noFile();return}var rd=new FileReader();rd.onload=function(){importCsv(rd.result)};rd.readAsText(f)};
 function csvRow(l){var o=[],c="",q=0;for(var i=0;i<l.length;i++){var ch=l[i];if(q){if(ch=='"'){if(l[i+1]=='"'){c+='"';i++}else q=0}else c+=ch}else if(ch=='"')q=1;else if(ch==","){o.push(c);c=""}else c+=ch}o.push(c);return o}
 function importCsv(s){if(s.trim()[0]=="["){try{var ja=JSON.parse(s),n0=merge(ja);save();showHist();say("Restored "+n0+" results.");
   /* history_imported: JSON backup restored */
