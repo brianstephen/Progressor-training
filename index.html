@@ -212,7 +212,9 @@ async function link(d,re){dev=d;
  /* device_connected: GATT connection, service lookup and notifications succeeded */
  trk("device_connected",{outcome:"success",device_name:cut(d.name),reconnect:!!re})}
 $("conn").onclick=async function(){
- if(!navigator.bluetooth){say("No Web Bluetooth here. Open this page in Chrome on Android.",1);return}
+ if(!navigator.bluetooth){say("No Web Bluetooth here. Open this page in Chrome on Android.",1);
+  /* device_connected: Connect tapped on a browser without Web Bluetooth */
+  trk("device_connected",{outcome:"unsupported_browser",device_name:"",reconnect:false});return}
  var re=!!dev;try{say("Connecting…");
   if(dev){try{await link(dev,1);return}catch(e){}}
   re=false;say("Scanning…");await link(await navigator.bluetooth.requestDevice({filters:[{namePrefix:"Progressor"}],optionalServices:[SVC]}),0)
@@ -334,6 +336,9 @@ $("csv").onclick=function(){var b=this,S=sessions(hist).sort(function(x,y){retur
  /* Show the result on the button too: the header status line can be off screen in History */
  function done(ok){say(ok?"CSV copied.":"Copy failed.",!ok);clearTimeout(b._t);b.textContent=ok?"Copied":"Copy failed";b._t=setTimeout(function(){b.textContent="Copy CSV"},3000)}
  try{navigator.clipboard.writeText(s).then(function(){done(1)},function(){done(0)})}catch(e){done(0)}};
+$("csv").onclick=async function(){var S=sessions(hist).sort(function(x,y){return x.t-y.t}),f=function(v){return v==null?"":v},
+ s="date,test,tag,left,right,gap_pct_right_vs_left\n"+S.map(function(x){var g=gap(x);return [x.d,NAMES[x.m],'"'+(x.g||"")+'"',f(x.L),f(x.R),g==null?"":g.toFixed(1)].join(",")}).join("\n");
+ try{await navigator.clipboard.writeText(s);say("CSV copied.")}catch(e){say("Copy failed.",1)}};
 function buildTindeq(){var S=sessions(hist.filter(function(x){return x.m=="peak"})).sort(function(a,b){return a.t-b.t}),
  H="date,tag,comment,unit,type,left max weight,right max weight,body weight,moment arm length left,moment arm length right,left force/BW,right force/BW,left torque,right torque,left torque/BW,right torque/BW,left %BW,right %BW,LSI force/BW,LSI torque/BW,norm force,norm force/BW,norm torque,norm torque/BW",
  q=function(v){v=String(v==null?"":v);return/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
