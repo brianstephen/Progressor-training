@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Progressor training</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b6b4d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <script>
 (function(apiKey){
     (function(p,e,n,d,o){var v,w,x,y,z;o=p[d]=p[d]||{};o._q=o._q||[];
@@ -16,6 +20,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1511;--card:#17221b;--fg:#e9f0ea;--mut:#93a398;--line:#27362c;--acc:#4fd3a0;--on:#06150e;--warn:#ff8a80;--L:#46cdb6;--R:#f2a54a;--sh:0 1px 2px rgba(0,0,0,.4)}}
 :root[data-theme="dark"]{--bg:#0e1511;--card:#17221b;--fg:#e9f0ea;--mut:#93a398;--line:#27362c;--acc:#4fd3a0;--on:#06150e;--warn:#ff8a80;--L:#46cdb6;--R:#f2a54a;--sh:0 1px 2px rgba(0,0,0,.4)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}*{box-sizing:border-box}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100}.skip:focus{left:8px;background:var(--card);color:var(--fg);padding:8px 12px;border-radius:8px}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.35 "Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:520px;margin:0 auto;padding:12px 14px 96px}
 h1,.num,.big b,#bar b,.readout b,.sd b,.c strong{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -69,17 +74,17 @@ summary::after{content:"▾";color:var(--mut)}details[open] summary::after{conte
 table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px solid var(--line)}
 .hide{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><main>
+</style></head><body><a class="skip" href="#main">Skip to main content</a><main id="main">
 <header id="top"><span id="dot"></span><div class="t"><h1>Progressor</h1><div id="st" role="status">Wake the Progressor (green flash), then tap Connect.</div></div><span id="bat"></span><button id="conn" class="p" style="flex:none">Connect</button></header>
 <div id="dbg"></div>
 
-<section id="live"><div class="card"><div class="lab" style="text-align:center">Force now</div><div class="big"><b id="now">0.0</b><span>kg</span></div><div id="meter"><i id="mf"></i></div><canvas id="cv"></canvas></div>
+<section id="live"><div class="card"><div class="lab" style="text-align:center">Force now</div><div class="big"><b id="now">0.0</b><span>kg</span></div><div id="meter"><i id="mf"></i></div><canvas id="cv" role="img" aria-label="Live force graph"></canvas></div>
 <div class="c stat"><span class="lab">Max</span><span><b id="mx" class="num">0.0</b> <span class="mut">kg</span></span></div>
 <div class="row"><button id="tare" disabled>Zero</button><button id="rs" disabled>Restart data</button><button id="rmx">Reset max</button></div></section>
 
 <section id="test" class="hide">
 <div id="bar"><button id="L" aria-pressed="false"><small>Left</small><b id="bl">–</b></button><button id="R" aria-pressed="true"><small>Right</small><b id="br">–</b></button><button id="sv" disabled>Save</button></div>
-<div class="card"><div id="phase"></div><canvas id="tcv" style="height:130px"></canvas><div class="readout"><div><span class="lab">Now</span><b id="tnow">0.0</b></div><div><span class="lab">Peak</span><b id="tpk">0.0</b></div></div></div>
+<div class="card"><div id="phase"></div><canvas id="tcv" style="height:130px" role="img" aria-label="Test force graph"></canvas><div class="readout" aria-live="polite"><div><span class="lab">Now</span><b id="tnow">0.0</b></div><div><span class="lab">Peak</span><b id="tpk">0.0</b></div></div></div>
 <div class="row"><button id="go" class="p" disabled>Start test</button><button id="rp">Reset peak</button><button id="dis">Clear both</button><button id="tare2" disabled>Zero</button></div>
 <div class="c" id="res">Pull on the Progressor. Each hand's peak updates by itself. Tap Save when you are happy.</div>
 <div class="c" id="tconnrow"><div class="mut">No Progressor connected. Save turns on after a peak comes in, so connect first.</div><div class="row" style="margin-bottom:0"><button id="tconn" class="p">Connect</button></div></div>
@@ -94,8 +99,8 @@ table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px s
 
 <section id="prog" class="hide">
 <div class="filters"><label>Test<select id="pm"><option value="peak">Peak force</option><option value="end">Endurance</option><option value="rfd">RFD</option><option value="rep">Repeaters</option><option value="max7">7 s hold</option><option value="cf">Critical force</option></select></label><label>Period<select id="pg"><option value="90">3 months</option><option value="180">6 months</option><option value="365">1 year</option><option value="0" selected>All time</option></select></label><label>Unit<select id="pu"><option value="kg">kg</option><option value="bw">% body weight</option></select></label><label>Tag<select id="pt"><option value="all">All tags</option></select></label></div>
-<div class="c"><div class="legend"><span><i style="background:var(--L)"></i>Left</span><span><i style="background:var(--R)"></i>Right</span></div><canvas id="pc" style="height:230px"></canvas></div>
-<div class="c"><div class="lab" style="margin-bottom:4px">Left/right gap % (above 0: right stronger)</div><div class="mut" style="margin-bottom:6px">Dashed lines mark ±10%.</div><canvas id="ac" style="height:130px"></canvas></div>
+<div class="c"><div class="legend"><span><i style="background:var(--L)"></i>Left</span><span><i style="background:var(--R)"></i>Right</span></div><canvas id="pc" style="height:230px" role="img" aria-label="Left and right force over time"></canvas></div>
+<div class="c"><div class="lab" style="margin-bottom:4px">Left/right gap % (above 0: right stronger)</div><div class="mut" style="margin-bottom:6px">Dashed lines mark ±10%.</div><canvas id="ac" style="height:130px" role="img" aria-label="Left and right force gap over time"></canvas></div>
 <div class="c" id="ps"></div></section>
 
 <section id="best" class="hide"><div class="filters"><label>Test<select id="bm"><option value="peak">Peak force</option><option value="end">Endurance</option><option value="rfd">RFD</option><option value="rep">Repeaters</option><option value="max7">7 s hold</option><option value="cf">Critical force</option></select></label><label>Tag<select id="bt"><option value="all">All tags</option></select></label></div><div id="bc"></div></section>
@@ -112,7 +117,23 @@ table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px s
 <div id="ver" class="mut" style="text-align:center;margin:18px 0 4px"></div>
 </main>
 <nav id="tabs" aria-label="Sections"><button data-t="live" aria-pressed="true" aria-label="Live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Live</button><button data-t="test" aria-pressed="false" aria-label="Test"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Test</button><button data-t="prog" aria-pressed="false" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Progress</button><button data-t="best" aria-pressed="false" aria-label="Best"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3"/></svg>Best</button><button data-t="hist" aria-pressed="false" aria-label="History"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button><button data-t="set" aria-pressed="false" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</button></nav>
-<script>
+<script type="module">
+import {
+  csvRow,
+  dedupeRecords,
+  gap,
+  maxKg as mxk,
+  mean,
+  mergeRecords,
+  normalizeRecord,
+} from "./core.js";
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+
 /* Novus (Pendo): start with an anonymous visitor; initCloud identifies the signed-in account */
 function pgVid(){var v="";try{v=localStorage.getItem("pg_vid")||"";if(!v){v="pg-"+Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem("pg_vid",v)}}catch(e){}return v}
 function pgVisitor(){var n="";try{n=(localStorage.getItem("pg_user")||"").trim()}catch(e){}var o={id:n||pgVid()};if(n){if(n.indexOf("@")>0)o.email=n;else o.full_name=n}return o}
@@ -121,21 +142,34 @@ var SVC="7e4e1701-1ea6-40c9-9dcc-13d34ffead57",DATA="7e4e1702-1ea6-40c9-9dcc-13d
 var $=function(i){return document.getElementById(i)},ctrl,dev,buf=[],run=null,hand="R",tab="live",lmx=0,hist=[];
 var DEFTAG="Low 22mm",inited={},NAMES={peak:"Peak force",end:"Endurance",rfd:"RFD",rep:"Repeaters",max7:"7 s hold",cf:"Critical force"};
 try{hist=JSON.parse(localStorage.getItem("pg_hist")||"[]")}catch(e){}
-function norm(x){if(x.g==null){var m=/\((.*)\)$/.exec(x.t||"");x.g=m?m[1]:""}if(!x.g)x.g=DEFTAG;return x}
-hist.forEach(norm);
-function dedupe(){var seen={},o=[];hist.forEach(function(x){var k=x.d+x.h+x.m+x.g;if(!seen[k]){seen[k]=1;o.push(x)}});var r=hist.length-o.length;hist=o;return r}
-dedupe();
+hist.forEach(function (record) { normalizeRecord(record, DEFTAG); });
+var deduped=dedupeRecords(hist);hist=deduped.records;
+var historyDbPromise=null;
+function openHistoryDb(){
+ if(!("indexedDB" in window))return Promise.resolve(null);
+ if(historyDbPromise)return historyDbPromise;
+ historyDbPromise=new Promise(function(resolve,reject){var req=indexedDB.open("progressor-history",1);
+  req.onupgradeneeded=function(){var db=req.result;if(!db.objectStoreNames.contains("state"))db.createObjectStore("state")};
+  req.onsuccess=function(){resolve(req.result)};req.onerror=function(){reject(req.error)}});
+ return historyDbPromise;
+}
+async function persistHistoryDb(){
+ try{var db=await openHistoryDb();if(!db)return;await new Promise(function(resolve,reject){var tx=db.transaction("state","readwrite"),st=tx.objectStore("state");st.put(JSON.stringify(hist),"history");tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error)}})}catch(e){}
+}
+async function migrateHistoryDb(){
+ try{var db=await openHistoryDb();if(!db)return;var stored=await new Promise(function(resolve,reject){var tx=db.transaction("state","readonly"),req=tx.objectStore("state").get("history");req.onsuccess=function(){resolve(req.result)};req.onerror=function(){reject(req.error)}});
+  if(stored){try{mergeRecords(hist,JSON.parse(stored));save()}catch(e){}}await persistHistoryDb();
+ }catch(e){}
+}
 var cdoc=null;
 function save(){try{localStorage.setItem("pg_hist",JSON.stringify(hist))}catch(e){}
+ persistHistoryDb();
  if(cdoc)cdoc.set({h:JSON.stringify(hist)}).catch(function(){$("cloud").textContent="Cloud save failed. Saved on this device only.";
   /* cloud_history_synced: a cloud save failed */
   trk("cloud_history_synced",{outcome:"save_failed",total_count:hist.length})})}
-function merge(a){var seen={},n=0;hist.forEach(function(x){seen[x.d+x.h+x.m+x.g]=1});
- a.forEach(function(x){if(!x||!x.d)return;norm(x);var k=x.d+x.h+x.m+x.g;if(!seen[k]){seen[k]=1;hist.push(x);n++}});
- hist.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});return n}
 async function initCloud(){try{if(!window.claude||!claude.use)return;var u=await claude.use("user"),db=await claude.use("db");if(!u||!db)return;
  var id=await u.id();if(!id)return;var nm="";try{nm=(localStorage.getItem("pg_user")||"").trim()}catch(e){}if(!nm){try{pendo.identify({visitor:{id:id}})}catch(e){}}cdoc=db.collection("data/users/"+id).doc("history");var sn=await cdoc.get();
- var mc=0;if(sn.exists){try{mc=merge(JSON.parse(sn.data().h))}catch(e){}}
+ var mc=0;if(sn.exists){try{mc=mergeRecords(hist,JSON.parse(sn.data().h))}catch(e){}}
  save();showHist();$("cloud").textContent="Synced to your Claude account (private to you).";
  /* cloud_history_synced: account history loaded and merged at startup */
  trk("cloud_history_synced",{outcome:"success",merged_count:mc,total_count:hist.length,had_existing_cloud_data:!!sn.exists})}catch(e){}}
@@ -227,7 +261,7 @@ $("conn").onclick=async function(){
   else say("Could not connect: "+err.message,1);
   /* device_not_connected: the visitor closed the device chooser (cancelled) or the connect attempt failed (failed); device_connected is sent only on success */
   trk("device_not_connected",{outcome:cancelled?"cancelled":"failed",device_name:cut(dev&&dev.name),reconnect:re,error_message:cut(err&&err.message,100)})}};
-var wl=null;async function keepAwake(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
+async function keepAwake(){try{if(navigator.wakeLock)await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&dev&&dev.gatt.connected)keepAwake()});
 function onData(e){var v=e.target.value,tag=v.getUint8(0),n=v.getUint8(1);pk++;lt=tag+"/"+n;
  if(tag===0&&n>=4){$("bat").textContent=(v.getUint32(2,true)/1000).toFixed(2)+" V";return}
@@ -238,9 +272,9 @@ function sample(kg,t){if(buf.length&&t<buf[buf.length-1].t){if(run&&run.lt!=null
 /* tests */
 function plan(m){var S=(m=="peak"||m=="max7")?[]:[{k:"prep",d:3}];
  if(m=="peak")S.push({k:"work",d:3600});else if(m=="end")S.push({k:"work",d:Math.max(5,num("dur"))});else if(m=="rfd")S.push({k:"work",d:5});else if(m=="max7")S.push({k:"work",d:7});
- else if(m=="cf"){for(var i=0;i<24;i++){S.push({k:"work",d:7,rep:i+1,set:1});if(i<23)S.push({k:"rest",d:3})}}
+ else if(m=="cf"){for(var cfIndex=0;cfIndex<24;cfIndex++){S.push({k:"work",d:7,rep:cfIndex+1,set:1});if(cfIndex<23)S.push({k:"rest",d:3})}}
  else{var W_=num("w")||7,R=num("r")||3,N=Math.max(1,num("n")),T=Math.max(1,num("sets"));
-  for(var s=0;s<T;s++){for(var i=0;i<N;i++){S.push({k:"work",d:W_,rep:i+1,set:s+1});if(i<N-1)S.push({k:"rest",d:R})}if(s<T-1)S.push({k:"rest",d:num("sr")||60})}}
+  for(var s=0;s<T;s++){for(var repIndex=0;repIndex<N;repIndex++){S.push({k:"work",d:W_,rep:repIndex+1,set:s+1});if(repIndex<N-1)S.push({k:"rest",d:R})}if(s<T-1)S.push({k:"rest",d:num("sr")||60})}}
  var a=0;S.forEach(function(p){p.a=a;a+=p.d;p.b=a;p.x=[]});return S}
 function abortRun(why){if(!run)return;lastAll=run.all;
  /* test_stopped_early: a running test ended before its protocol finished */
@@ -264,19 +298,17 @@ function step(kg,t){if(run.t0==null)run.t0=t;var ms=t-run.t0,el=ms/1000;run.all.
  if(p.k=="work"){p.x.push({t:ms,kg:kg});var o=run.pk||0;run.pk=Math.max(o,kg);$("tpk").textContent=run.pk.toFixed(1);if(run.m=="peak"&&run.pk>o){cur[run.h]=run.pk;drawBar()}}
  var rem=Math.ceil(p.b-el),lab=p.k=="prep"?"Get ready":p.k=="rest"?"Rest":"Pull";
  $("phase").textContent=run.m=="peak"?"Pull, then tap Stop":lab+" "+rem+(p.rep?"  (set "+p.set+", rep "+p.rep+")":"")}
-function mean(a){return a.length?a.reduce(function(s,x){return s+x.kg},0)/a.length:0}
-function mxk(a){return a.reduce(function(m,x){return Math.max(m,x.kg)},0)}
 function finish(){var r=run,W_=r.S.filter(function(p){return p.k=="work"}),val=0,txt="";lastAll=r.all;run=null;
  $("go").textContent="Start test";$("phase").textContent="Done";
  if(r.m=="peak"){val=mxk(W_[0].x);txt="Peak "+val.toFixed(1)+" kg"}
- else if(r.m=="end"){var x=W_[0].x,tl=x.length?x[x.length-1].t:0,last=x.filter(function(q){return q.t>tl-5000});
-  val=mean(x);txt="Average "+val.toFixed(1)+" kg, peak "+mxk(x).toFixed(1)+" kg, last 5 s average "+mean(last).toFixed(1)+" kg"}
- else if(r.m=="rfd"){var x=W_[0].x,on=x.findIndex(function(q){return q.kg>=1}),best=0,f100=0,f200=0;
-  if(on<0){txt="No pull detected."}else{var t0=x[on].t;
-   for(var i=on;i<x.length;i++){if(!f100&&x[i].t-t0>=100)f100=x[i].kg;if(!f200&&x[i].t-t0>=200)f200=x[i].kg;
-    for(var j=i+1;j<x.length;j++)if(x[j].t-x[i].t>=100){best=Math.max(best,(x[j].kg-x[i].kg)/((x[j].t-x[i].t)/1000));break}}
-   val=best;txt="Max RFD "+best.toFixed(1)+" kg/s. Force at 100 ms "+f100.toFixed(1)+" kg, at 200 ms "+f200.toFixed(1)+" kg. Peak "+mxk(x).toFixed(1)+" kg"}}
- else if(r.m=="max7"){var x=W_[0].x;val=mean(x);txt="7 s average "+val.toFixed(1)+" kg, peak "+mxk(x).toFixed(1)+" kg"}
+ else if(r.m=="end"){var endSamples=W_[0].x,tl=endSamples.length?endSamples[endSamples.length-1].t:0,last=endSamples.filter(function(q){return q.t>tl-5000});
+  val=mean(endSamples);txt="Average "+val.toFixed(1)+" kg, peak "+mxk(endSamples).toFixed(1)+" kg, last 5 s average "+mean(last).toFixed(1)+" kg"}
+ else if(r.m=="rfd"){var rfdSamples=W_[0].x,on=rfdSamples.findIndex(function(q){return q.kg>=1}),best=0,f100=0,f200=0;
+  if(on<0){txt="No pull detected."}else{var t0=rfdSamples[on].t;
+   for(var rfdIndex=on;rfdIndex<rfdSamples.length;rfdIndex++){if(!f100&&rfdSamples[rfdIndex].t-t0>=100)f100=rfdSamples[rfdIndex].kg;if(!f200&&rfdSamples[rfdIndex].t-t0>=200)f200=rfdSamples[rfdIndex].kg;
+    for(var j=rfdIndex+1;j<rfdSamples.length;j++)if(rfdSamples[j].t-rfdSamples[rfdIndex].t>=100){best=Math.max(best,(rfdSamples[j].kg-rfdSamples[rfdIndex].kg)/((rfdSamples[j].t-rfdSamples[rfdIndex].t)/1000));break}}
+   val=best;txt="Max RFD "+best.toFixed(1)+" kg/s. Force at 100 ms "+f100.toFixed(1)+" kg, at 200 ms "+f200.toFixed(1)+" kg. Peak "+mxk(rfdSamples).toFixed(1)+" kg"}}
+ else if(r.m=="max7"){var max7Samples=W_[0].x;val=mean(max7Samples);txt="7 s average "+val.toFixed(1)+" kg, peak "+mxk(max7Samples).toFixed(1)+" kg"}
  else if(r.m=="cf"){var ts=[].concat.apply([],W_.slice(-6).map(function(p){return p.x})),cf=mean(ts),wp=0,b0=BW>0?BW:0;
   W_.forEach(function(p){for(var i=1;i<p.x.length;i++)wp+=Math.max(0,p.x[i].kg-cf)*(p.x[i].t-p.x[i-1].t)/1000});
   val=cf;txt="Critical force "+cf.toFixed(1)+" kg"+(b0?" ("+(cf/b0*100).toFixed(0)+"% of body weight)":"")+", W' "+wp.toFixed(0)+" kg·s. First rep peak "+mxk(W_[0].x).toFixed(1)+" kg, last "+mxk(W_[W_.length-1].x).toFixed(1)+" kg"}
@@ -303,7 +335,6 @@ function sessions(rows){var a=rows.map(function(x){return{x:x,t:T(x.d),u:0}}).so
  a.forEach(function(p,i){if(p.u)return;p.u=1;var s={t:p.t,d:p.x.d,m:p.x.m,g:p.x.g,L:null,R:null,e:[p.x]},o=p.x.h=="L"?"R":"L";s[p.x.h]=p.x.v;
   for(var j=i+1;j<a.length;j++){var q=a[j];if(q.t-p.t>18e5)break;if(!q.u&&q.x.m==p.x.m&&q.x.g==p.x.g&&q.x.h==o){q.u=1;s[o]=q.x.v;s.e.push(q.x);break}}
   out.push(s)});return out}
-function gap(s){return s.L>0&&s.R>0?(s.R-s.L)/Math.max(s.L,s.R)*100:null}
 function showBest(){refreshTags();var m=$("bm").value,tg=$("bt").value,u=m=="rfd"?" kg/s":" kg",el=$("bc"),rows=hist.filter(function(x){return x.m==m&&(tg=="all"||x.g==tg)}),mu="color:var(--mut)";
  if(!rows.length){el.innerHTML="<div class='c'>No results for this selection.</div>";return}
  function pb(h){return rows.filter(function(x){return x.h==h}).sort(function(a,b){return b.v-a.v||T(a.d)-T(b.d)})[0]}
@@ -360,8 +391,7 @@ $("file").onchange=function(){var f=this.files[0];this.value="";if(!f){noFile();
  rd.onerror=function(){impSay("Could not read that file. Nothing was imported. Try again.",1);
   /* history_imported: the chosen file could not be read */
   trk("history_imported",{source_format:"unknown",imported_count:0,skipped_count:0,outcome:"failure",error_reason:"file_read_error"})};rd.readAsText(f)};
-function csvRow(l){var o=[],c="",q=0;for(var i=0;i<l.length;i++){var ch=l[i];if(q){if(ch=='"'){if(l[i+1]=='"'){c+='"';i++}else q=0}else c+=ch}else if(ch=='"')q=1;else if(ch==","){o.push(c);c=""}else c+=ch}o.push(c);return o}
-function importCsv(s){if(s.trim()[0]=="["){try{var ja=JSON.parse(s),n0=merge(ja);save();showHist();impSay("Restored "+n0+" results.");
+function importCsv(s){if(s.trim()[0]=="["){try{var ja=JSON.parse(s),n0=mergeRecords(hist,ja);save();showHist();impSay("Restored "+n0+" results.");
   /* history_imported: JSON backup restored */
   trk("history_imported",{source_format:"json_backup",imported_count:n0,skipped_count:Array.isArray(ja)?ja.length-n0:0,outcome:"success"})}
  catch(e){impSay("Backup file not readable.",1);trk("history_imported",{source_format:"json_backup",imported_count:0,skipped_count:0,outcome:"failure",error_reason:"backup_not_readable"})}return}
@@ -381,6 +411,7 @@ function importCsv(s){if(s.trim()[0]=="["){try{var ja=JSON.parse(s),n0=merge(ja)
   /* history_imported: unexpected error while importing the Tindeq CSV */
   trk("history_imported",{source_format:"tindeq_csv",imported_count:0,skipped_count:0,outcome:"failure",error_reason:"unexpected_error"})}}
 $("bk").onclick=function(){saveFile("progressor-history.json",JSON.stringify(hist),"application/json",1)};
+migrateHistoryDb();
 initCloud();
 $("auto").checked=AUTO;$("auto").disabled=!!(window.claude&&claude.use);$("auto").onchange=function(){AUTO=this.checked;try{localStorage.setItem("pg_auto",AUTO?"1":"0")}catch(e){}};showAuto();
 window.addEventListener("resize",function(){if($("prog").className=="")showProg()});
