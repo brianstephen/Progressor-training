@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## v3.3.0-rc.1 (2026-12-13)
 - Copy CSV now waits for the clipboard, so "Copy failed." shows when the copy doesn't work. It also sends the history_exported Track Event with a clipboard delivery method and a success or failure outcome.
 - In Peak force mode, the Test message now asks you to connect the Progressor when it isn't connected, and updates when the device connects or disconnects.
 - The Test tab shows a Connect button while no Progressor is connected, with a note that Save turns on once a peak comes in. It uses the same connect flow as the header button and hides once connected.
@@ -13,6 +15,11 @@
 - Import or restore now shows an error and records a failed import when the chosen file can't be read, or when an unexpected error stops a Tindeq CSV import.
 - The `device_connected` Track Event is now sent only for successful connections. Closed device choosers, failed connect attempts, and browsers without Web Bluetooth send `device_not_connected` with an `outcome` of `cancelled`, `failed`, or `unsupported`.
 - Closing the Import or restore file picker without choosing a file now shows "No file chosen. Your history is unchanged." and records a separate `history_import_cancelled` event.
+- Added installable PWA metadata and offline caching for the app shell and local assets.
+- Mirrored local history to IndexedDB while retaining localStorage compatibility and existing JSON backups.
+- Added automated tests for history normalization, duplicate handling, merging, force calculations, imbalance, and CSV parsing.
+- Added skip navigation and accessible descriptions for force graphs.
+- Bluetooth and test calculations still need validation with a physical Progressor; this is a prerelease.
 
 ## v3.2
 - Connecting no longer hangs on "Scanning…" if a Bluetooth step never returns. Each step now times out and the message names the step that failed.

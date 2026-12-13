@@ -27,7 +27,7 @@ Nothing is saved until you tap Save. Tags default to `Low 22mm`; change `DEFTAG`
 
 ## Data and backups
 
-History is stored in the browser (`localStorage`), not in the file. Replacing `index.html` with a newer version keeps it, as long as you open the app from the same address.
+History is stored in the browser (`localStorage`) and mirrored to IndexedDB, not in the app files. Replacing the app with a newer version keeps it, as long as you open it from the same address.
 
 Clearing the browser's site data deletes it, so:
 
@@ -67,6 +67,10 @@ Everything is in `index.html` (HTML, CSS and JavaScript). Edit it and reload. Th
 Core history, duplicate, and CSV helpers live in `core.js` and have Node test coverage.
 The app is installable as a PWA and caches its local assets for offline use.
 History is mirrored to IndexedDB with `localStorage` retained for compatibility and backup.
+
+## Release status
+
+The current prerelease is `v3.3.0-rc.1`. Bluetooth behavior and timed-test calculations have not yet been verified with a physical Progressor; see [Limitations](#limitations).
 
 ## Linting
 

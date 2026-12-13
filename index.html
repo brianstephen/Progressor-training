@@ -206,7 +206,7 @@ function impSay(t,e){say(t,e);$("impst").textContent=t;$("impst").className=e?"m
 function trk(ev,p){try{if(window.pendo&&typeof pendo.track=="function")pendo.track(ev,p)}catch(e){}}
 function cut(v,n){return String(v==null?"":v).slice(0,n||50)}
 function r2(v){return v==null||!isFinite(v)?null:Math.round(v*100)/100}
-var VERSION="v3.2 · 2 Dec 2026";document.getElementById("ver").textContent="Version "+VERSION;document.title="Progressor "+VERSION.split(" ")[0];
+var VERSION="v3.3.0-rc.1 · 13 Dec 2026";document.getElementById("ver").textContent="Version "+VERSION;document.title="Progressor "+VERSION.split(" ")[0];
 var pk=0,ws=0,lt="",lastAll=[];
 var q=Promise.resolve(),rsb=0;
 function W(b){if(!ctrl)return 0;var u=new Uint8Array(b);
