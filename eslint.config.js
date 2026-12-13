@@ -7,7 +7,7 @@ export default [
     plugins: { html },
     languageOptions: {
       ecmaVersion: 2022,
-      sourceType: "module",
+      sourceType: "script",
       globals: {
         ...globals.browser,
         pendo: "readonly",

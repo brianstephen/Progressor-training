@@ -4,8 +4,7 @@
   "type": "module",
   "description": "Dev tooling only. The app itself is the single index.html file and has no build step or runtime dependencies.",
   "scripts": {
-    "lint": "eslint index.html",
-    "test": "node --test tests/*.test.js"
+    "lint": "eslint index.html"
   },
   "devDependencies": {
     "eslint": "^9.0.0",

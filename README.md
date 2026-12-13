@@ -64,11 +64,6 @@ Uses the public Tindeq Progressor API: service `7e4e1701-1ea6-40c9-9dcc-13d34ffe
 
 Everything is in `index.html` (HTML, CSS and JavaScript). Edit it and reload. The version string is `VERSION` near the top of the script; bump it with each change so you can tell which copy you are running.
 
-Core history, duplicate, and CSV helpers live in `core.js` and have Node test coverage.
-The app is installable as a PWA and caches its local assets for offline use.
-History is mirrored to IndexedDB with `localStorage` retained for compatibility and backup.
-
 ## Linting
 
 The app has no build step and no runtime dependencies. For development only, run `npm install` and then `npm run lint` to check the script inside `index.html` with ESLint.
-Run `npm test` for the pure core helper tests.
